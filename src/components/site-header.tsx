@@ -1,0 +1,72 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "@/app/auth/actions";
+import { VerifiedBadge } from "./verified-badge";
+
+export async function SiteHeader() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let emailDomain: string | null = null;
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("email_domain")
+      .eq("id", user.id)
+      .single();
+    emailDomain = profile?.email_domain ?? null;
+  }
+
+  return (
+    <header className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+      <Link href="/" className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+        Vanity
+      </Link>
+
+      {user ? (
+        <div className="flex items-center gap-4">
+          <Link
+            href="/listings"
+            className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+          >
+            Browse
+          </Link>
+          <Link
+            href="/listings/mine"
+            className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+          >
+            My listings
+          </Link>
+          <Link
+            href="/messages"
+            className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+          >
+            Messages
+          </Link>
+          {emailDomain && (
+            <Link href={`/profile/${user.id}`} aria-label="Your profile">
+              <VerifiedBadge domain={emailDomain} />
+            </Link>
+          )}
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            >
+              Sign out
+            </button>
+          </form>
+        </div>
+      ) : (
+        <Link
+          href="/login"
+          className="text-sm font-medium text-zinc-900 hover:underline dark:text-zinc-50"
+        >
+          Sign in
+        </Link>
+      )}
+    </header>
+  );
+}

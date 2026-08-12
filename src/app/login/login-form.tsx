@@ -1,0 +1,59 @@
+"use client";
+
+import { useActionState } from "react";
+import { sendMagicLink, type SendMagicLinkState } from "./actions";
+
+const initialState: SendMagicLinkState = { status: "idle" };
+
+export function LoginForm() {
+  const [state, formAction, pending] = useActionState(sendMagicLink, initialState);
+
+  if (state.status === "success") {
+    return (
+      <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-center dark:border-zinc-800 dark:bg-zinc-900">
+        <p className="text-base font-medium text-zinc-900 dark:text-zinc-50">
+          {state.message}
+        </p>
+        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+          The link works on this device and expires shortly, so open it soon.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form action={formAction} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <label htmlFor="email" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          School or work email
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          placeholder="you@company.com"
+          className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-zinc-100"
+        />
+      </div>
+
+      {state.status === "error" && (
+        <p className="text-sm text-red-600 dark:text-red-400">{state.message}</p>
+      )}
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+      >
+        {pending ? "Sending link…" : "Send me a sign-in link"}
+      </button>
+
+      <p className="text-center text-xs text-zinc-400">
+        No password. We&apos;ll email you a one-time link, and the domain on
+        your email (e.g. &quot;company.com&quot;) becomes your verified badge.
+      </p>
+    </form>
+  );
+}

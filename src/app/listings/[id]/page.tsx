@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { VerifiedBadge } from "@/components/verified-badge";
+import { ListingStatusBadge } from "@/components/listing-status-badge";
+import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
+import { startThread } from "./actions";
+
+export const metadata: Metadata = {
+  title: "Listing — Vanity",
+};
+
+export default async function ListingDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // RLS already limits this to: approved listings, or ones you host yourself.
+  const { data: listing } = await supabase.from("listings").select("*").eq("id", id).single();
+
+  if (!listing) {
+    notFound();
+  }
+
+  const { data: host } = await supabase
+    .from("profiles")
+    .select("email_domain, display_name")
+    .eq("id", listing.host_id)
+    .single();
+
+  const isOwnListing = user?.id === listing.host_id;
+
+  return (
+    <main className="flex flex-1 flex-col px-6 py-8">
+      <div className="mx-auto w-full max-w-md">
+        {isOwnListing && (
+          <Link
+            href="/listings/mine"
+            className="mb-4 inline-block text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+          >
+            ← Back to my listings
+          </Link>
+        )}
+
+        <div className="mb-4 grid grid-cols-2 gap-2">
+          {listing.photos.length > 0 ? (
+            listing.photos.slice(0, 4).map((url) => (
+              // eslint-disable-next-line @next/next/no-img-element -- external Supabase Storage URLs
+              <img
+                key={url}
+                src={url}
+                alt=""
+                className="aspect-square w-full rounded-xl object-cover"
+              />
+            ))
+          ) : (
+            <div className="col-span-2 flex aspect-video w-full items-center justify-center rounded-xl bg-zinc-100 text-sm text-zinc-400 dark:bg-zinc-900">
+              No photos yet
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+            {listing.neighborhood}
+          </h1>
+          <ListingStatusBadge approved={listing.approved} status={listing.status} />
+        </div>
+
+        <p className="mt-1 text-lg text-zinc-700 dark:text-zinc-300">
+          {formatPrice(listing.price_monthly)}
+        </p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          {formatBedBath(listing.bedrooms, listing.bathrooms)} ·{" "}
+          {formatDateRange(listing.start_date, listing.end_date)}
+        </p>
+
+        {host?.email_domain && (
+          <Link href={`/profile/${listing.host_id}`} className="mt-4 inline-block">
+            <VerifiedBadge domain={host.email_domain} />
+          </Link>
+        )}
+
+        <p className="mt-6 whitespace-pre-wrap text-base text-zinc-700 dark:text-zinc-300">
+          {listing.description}
+        </p>
+
+        {user && !isOwnListing && (
+          <form action={startThread.bind(null, listing.id)} className="mt-6">
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+            >
+              Message host
+            </button>
+          </form>
+        )}
+
+        {isOwnListing && !listing.approved && (
+          <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
+            This listing is waiting on manual review before it shows up in search.
+          </p>
+        )}
+      </div>
+    </main>
+  );
+}

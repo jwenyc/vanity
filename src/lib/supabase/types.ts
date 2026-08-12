@@ -1,0 +1,142 @@
+// Hand-written types mirroring supabase/schema.sql.
+// Once the project is on the Supabase CLI, swap this for generated types via
+// `supabase gen types typescript`. For the MVP we keep it minimal and manual.
+
+export type ListingStatus = "active" | "booked" | "expired";
+
+export type Profile = {
+  id: string;
+  email: string;
+  email_domain: string;
+  display_name: string | null;
+  school_or_company: string | null;
+  created_at: string;
+};
+
+export type Listing = {
+  id: string;
+  host_id: string;
+  neighborhood: string;
+  price_monthly: number;
+  start_date: string;
+  end_date: string;
+  bedrooms: number;
+  bathrooms: number;
+  description: string;
+  photos: string[];
+  status: ListingStatus;
+  approved: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MessageThread = {
+  id: string;
+  listing_id: string;
+  renter_id: string;
+  host_id: string;
+  created_at: string;
+};
+
+export type Message = {
+  id: string;
+  thread_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: {
+        Row: Profile;
+        Insert: Partial<Profile> & { id: string; email: string; email_domain: string };
+        Update: Partial<Profile>;
+        Relationships: [];
+      };
+      listings: {
+        Row: Listing;
+        Insert: Partial<Listing> & {
+          host_id: string;
+          neighborhood: string;
+          price_monthly: number;
+          start_date: string;
+          end_date: string;
+        };
+        Update: Partial<Listing>;
+        Relationships: [
+          {
+            foreignKeyName: "listings_host_id_fkey";
+            columns: ["host_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      message_threads: {
+        Row: MessageThread;
+        Insert: Partial<MessageThread> & {
+          listing_id: string;
+          renter_id: string;
+          host_id: string;
+        };
+        Update: Partial<MessageThread>;
+        Relationships: [
+          {
+            foreignKeyName: "message_threads_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "message_threads_renter_id_fkey";
+            columns: ["renter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "message_threads_host_id_fkey";
+            columns: ["host_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      messages: {
+        Row: Message;
+        Insert: Partial<Message> & { thread_id: string; sender_id: string; body: string };
+        Update: Partial<Message>;
+        Relationships: [
+          {
+            foreignKeyName: "messages_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "message_threads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      is_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};
