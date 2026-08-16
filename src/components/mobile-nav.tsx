@@ -6,7 +6,13 @@ import { useState } from "react";
 // and behind a hamburger dropdown on narrow ones. Children are plain
 // Server Component elements (Links, a sign-out form) passed straight
 // through — this component only handles the responsive show/hide chrome.
-export function MobileNav({ children }: { children: React.ReactNode }) {
+export function MobileNav({
+  children,
+  hasIndicator,
+}: {
+  children: React.ReactNode;
+  hasIndicator?: boolean;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -19,8 +25,11 @@ export function MobileNav({ children }: { children: React.ReactNode }) {
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+          className="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
         >
+          {hasIndicator && !open && (
+            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-blue-500" />
+          )}
           {open ? (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6L6 18" />

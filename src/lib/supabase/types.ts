@@ -36,6 +36,8 @@ export type MessageThread = {
   renter_id: string;
   host_id: string;
   created_at: string;
+  renter_last_read_at: string | null;
+  host_last_read_at: string | null;
 };
 
 export type Message = {

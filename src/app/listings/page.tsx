@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ListingCard } from "@/components/listing-card";
 import { SearchFilters } from "./search-filters";
+
+const PAGE_SIZE = 12;
 
 export const metadata: Metadata = {
   title: "Browse — Vanity",
@@ -56,9 +59,14 @@ export default async function BrowseListingsPage({
   const sortParam = first(params.sort);
   const sort: SortKey = isSortKey(sortParam) ? sortParam : "newest";
 
+  const pageParam = Number(first(params.page));
+  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+  const rangeStart = (page - 1) * PAGE_SIZE;
+  const rangeEnd = rangeStart + PAGE_SIZE - 1;
+
   let query = supabase
     .from("listings")
-    .select("*, host:profiles!host_id!inner(email_domain, display_name)")
+    .select("*, host:profiles!host_id!inner(email_domain, display_name)", { count: "exact" })
     .eq("approved", true)
     .eq("status", "active");
 
@@ -71,9 +79,22 @@ export default async function BrowseListingsPage({
   if (to) query = query.gte("end_date", to);
 
   const { column, ascending } = SORT_OPTIONS[sort];
-  query = query.order(column, { ascending });
+  query = query.order(column, { ascending }).range(rangeStart, rangeEnd);
 
-  const { data: listings, error } = await query;
+  const { data: listings, count, error } = await query;
+  const totalPages = count ? Math.max(1, Math.ceil(count / PAGE_SIZE)) : 1;
+
+  // Keep every active filter/sort when linking to the previous/next page.
+  const pageHref = (targetPage: number) => {
+    const qp = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (key === "page" || !value) continue;
+      qp.set(key, first(value));
+    }
+    if (targetPage > 1) qp.set("page", String(targetPage));
+    const qs = qp.toString();
+    return qs ? `/listings?${qs}` : "/listings";
+  };
 
   return (
     <main className="flex flex-1 flex-col px-6 py-8">
@@ -101,6 +122,34 @@ export default async function BrowseListingsPage({
             </div>
           )}
         </div>
+
+        {!error && listings && listings.length > 0 && totalPages > 1 && (
+          <div className="mt-6 flex items-center justify-between">
+            {page > 1 ? (
+              <Link
+                href={pageHref(page - 1)}
+                className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+              >
+                ← Previous
+              </Link>
+            ) : (
+              <span />
+            )}
+            <span className="text-xs text-zinc-400">
+              Page {page} of {totalPages}
+            </span>
+            {page < totalPages ? (
+              <Link
+                href={pageHref(page + 1)}
+                className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+              >
+                Next →
+              </Link>
+            ) : (
+              <span />
+            )}
+          </div>
+        )}
       </div>
     </main>
   );

@@ -46,6 +46,16 @@ export default async function MessageThreadPage({
     .order("created_at", { ascending: true });
 
   const iAmRenter = thread.renter_id === user.id;
+
+  // Mark as read for whichever side of the conversation I'm on. Fire and
+  // forget — this shouldn't block rendering, and RLS + the guard trigger
+  // only let this touch my own *_last_read_at column anyway.
+  void supabase
+    .from("message_threads")
+    .update(iAmRenter ? { renter_last_read_at: new Date().toISOString() } : { host_last_read_at: new Date().toISOString() })
+    .eq("id", id)
+    .then();
+
   const otherDomain = iAmRenter ? thread.host.email_domain : thread.renter.email_domain;
   const otherRole = iAmRenter ? "Host" : "Renter";
 

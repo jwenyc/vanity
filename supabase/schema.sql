@@ -331,3 +331,47 @@ begin
   return new;
 end;
 $$ language plpgsql security definer set search_path = public;
+
+-- ---------------------------------------------------------------------------
+-- Read tracking for message_threads, so the app can show an unread-message
+-- indicator. Each thread has exactly two participants, so two timestamp
+-- columns (rather than a separate join table) keep this simple.
+-- ---------------------------------------------------------------------------
+alter table public.message_threads
+  add column if not exists renter_last_read_at timestamptz,
+  add column if not exists host_last_read_at timestamptz;
+
+drop policy if exists "threads_update_participant" on public.message_threads;
+create policy "threads_update_participant"
+  on public.message_threads for update
+  to authenticated
+  using (auth.uid() = renter_id or auth.uid() = host_id)
+  with check (auth.uid() = renter_id or auth.uid() = host_id);
+
+-- A participant can only ever move their own *_last_read_at column —
+-- everything else about a thread (who it's between, which listing) is
+-- immutable once created.
+create or replace function public.guard_thread_update()
+returns trigger as $$
+begin
+  if auth.role() = 'service_role' then
+    return new;
+  end if;
+  new.listing_id := old.listing_id;
+  new.renter_id := old.renter_id;
+  new.host_id := old.host_id;
+  new.created_at := old.created_at;
+  if auth.uid() <> new.renter_id then
+    new.renter_last_read_at := old.renter_last_read_at;
+  end if;
+  if auth.uid() <> new.host_id then
+    new.host_last_read_at := old.host_last_read_at;
+  end if;
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+drop trigger if exists threads_guard_update on public.message_threads;
+create trigger threads_guard_update
+  before update on public.message_threads
+  for each row execute function public.guard_thread_update();

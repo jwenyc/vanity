@@ -23,9 +23,11 @@ export default async function MessagesInboxPage() {
   const { data: threads } = await supabase
     .from("message_threads")
     .select(
-      "*, listing:listings!listing_id(neighborhood, price_monthly), renter:profiles!renter_id(email_domain), host:profiles!host_id(email_domain)",
+      "*, listing:listings!listing_id(neighborhood, price_monthly), renter:profiles!renter_id(email_domain), host:profiles!host_id(email_domain), messages(sender_id, created_at)",
     )
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("created_at", { referencedTable: "messages", ascending: false })
+    .limit(1, { referencedTable: "messages" });
 
   return (
     <main className="flex flex-1 flex-col px-6 py-8">
@@ -41,23 +43,40 @@ export default async function MessagesInboxPage() {
               const otherDomain = iAmRenter ? thread.host.email_domain : thread.renter.email_domain;
               const otherRole = iAmRenter ? "Host" : "Renter";
 
+              const lastMessage = thread.messages[0];
+              const lastRead = iAmRenter ? thread.renter_last_read_at : thread.host_last_read_at;
+              const unread =
+                !!lastMessage &&
+                lastMessage.sender_id !== user.id &&
+                (!lastRead || new Date(lastMessage.created_at) > new Date(lastRead));
+
               return (
                 <Link
                   key={thread.id}
                   href={`/messages/${thread.id}`}
-                  className="flex flex-col gap-1.5 rounded-2xl border border-zinc-200 p-4 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700"
+                  className="flex items-start gap-3 rounded-2xl border border-zinc-200 p-4 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-zinc-900 dark:text-zinc-50">
-                      {thread.listing.neighborhood}
-                    </span>
-                    <span className="text-sm text-zinc-500 dark:text-zinc-400">
-                      {formatPrice(thread.listing.price_monthly)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-zinc-400">{otherRole}</span>
-                    <VerifiedBadge domain={otherDomain} />
+                  {unread && (
+                    <span
+                      className="mt-1.5 h-2 w-2 flex-none rounded-full bg-blue-500"
+                      aria-label="Unread"
+                    />
+                  )}
+                  <div className="flex flex-1 flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-zinc-900 dark:text-zinc-50 ${unread ? "font-semibold" : "font-medium"}`}
+                      >
+                        {thread.listing.neighborhood}
+                      </span>
+                      <span className="text-sm text-zinc-500 dark:text-zinc-400">
+                        {formatPrice(thread.listing.price_monthly)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-zinc-400">{otherRole}</span>
+                      <VerifiedBadge domain={otherDomain} />
+                    </div>
                   </div>
                 </Link>
               );

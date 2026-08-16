@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
+import { hasUnreadMessages } from "@/lib/unread-messages";
 import { VerifiedBadge } from "./verified-badge";
 import { MobileNav } from "./mobile-nav";
 
@@ -11,13 +12,14 @@ export async function SiteHeader() {
   } = await supabase.auth.getUser();
 
   let emailDomain: string | null = null;
+  let unread = false;
   if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("email_domain")
-      .eq("id", user.id)
-      .single();
+    const [{ data: profile }, unreadResult] = await Promise.all([
+      supabase.from("profiles").select("email_domain").eq("id", user.id).single(),
+      hasUnreadMessages(supabase, user.id),
+    ]);
     emailDomain = profile?.email_domain ?? null;
+    unread = unreadResult;
   }
 
   return (
@@ -33,7 +35,7 @@ export async function SiteHeader() {
               <VerifiedBadge domain={emailDomain} />
             </Link>
           )}
-          <MobileNav>
+          <MobileNav hasIndicator={unread}>
             <Link
               href="/listings"
               className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
@@ -48,9 +50,10 @@ export async function SiteHeader() {
             </Link>
             <Link
               href="/messages"
-              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+              className="flex items-center gap-1.5 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
             >
               Messages
+              {unread && <span className="h-2 w-2 rounded-full bg-blue-500" aria-label="Unread" />}
             </Link>
             <form action={signOut}>
               <button
