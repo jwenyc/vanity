@@ -13,10 +13,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = "https://vanitysublets.com";
+const title = "Vanity — NYC Summer Sublets";
+const description =
+  "A sublet marketplace connecting interns and new grads doing summer internships in NYC.";
+
 export const metadata: Metadata = {
-  title: "Vanity — NYC Summer Sublets",
-  description:
-    "A sublet marketplace connecting interns and new grads doing summer internships in NYC.",
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: siteUrl,
+    siteName: "Vanity",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
