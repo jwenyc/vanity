@@ -6,6 +6,8 @@ import { VerifiedBadge } from "@/components/verified-badge";
 import { ListingStatusBadge } from "@/components/listing-status-badge";
 import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
 import { startThread } from "./actions";
+import { ListingStatusControl } from "./listing-status-control";
+import { DeleteListingButton } from "./delete-listing-button";
 
 export const metadata: Metadata = {
   title: "Listing — Vanity",
@@ -108,6 +110,21 @@ export default async function ListingDetailPage({
           <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
             This listing is waiting on manual review before it shows up in search.
           </p>
+        )}
+
+        {isOwnListing && (
+          <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+            <ListingStatusControl listingId={listing.id} status={listing.status} />
+            <div className="flex items-center justify-between">
+              <Link
+                href={`/listings/${listing.id}/edit`}
+                className="text-sm font-medium text-zinc-700 hover:underline dark:text-zinc-300"
+              >
+                Edit listing
+              </Link>
+              <DeleteListingButton listingId={listing.id} />
+            </div>
+          </div>
         )}
       </div>
     </main>

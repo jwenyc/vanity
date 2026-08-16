@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { VerifiedBadge } from "./verified-badge";
+import { MobileNav } from "./mobile-nav";
 
 export async function SiteHeader() {
   const supabase = await createClient();
@@ -26,38 +27,40 @@ export async function SiteHeader() {
       </Link>
 
       {user ? (
-        <div className="flex items-center gap-4">
-          <Link
-            href="/listings"
-            className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-          >
-            Browse
-          </Link>
-          <Link
-            href="/listings/mine"
-            className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-          >
-            My listings
-          </Link>
-          <Link
-            href="/messages"
-            className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-          >
-            Messages
-          </Link>
+        <div className="flex items-center gap-3">
           {emailDomain && (
             <Link href={`/profile/${user.id}`} aria-label="Your profile">
               <VerifiedBadge domain={emailDomain} />
             </Link>
           )}
-          <form action={signOut}>
-            <button
-              type="submit"
+          <MobileNav>
+            <Link
+              href="/listings"
               className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
             >
-              Sign out
-            </button>
-          </form>
+              Browse
+            </Link>
+            <Link
+              href="/listings/mine"
+              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            >
+              My listings
+            </Link>
+            <Link
+              href="/messages"
+              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            >
+              Messages
+            </Link>
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+              >
+                Sign out
+              </button>
+            </form>
+          </MobileNav>
         </div>
       ) : (
         <Link
