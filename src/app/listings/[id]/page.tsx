@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { Avatar } from "@/components/avatar";
 import { ListingStatusBadge } from "@/components/listing-status-badge";
 import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
 import { startThread } from "./actions";
@@ -34,7 +35,7 @@ export default async function ListingDetailPage({
 
   const { data: host } = await supabase
     .from("profiles")
-    .select("email_domain, display_name")
+    .select("email_domain, display_name, avatar_url")
     .eq("id", listing.host_id)
     .single();
 
@@ -86,7 +87,12 @@ export default async function ListingDetailPage({
         </p>
 
         {host?.email_domain && (
-          <Link href={`/profile/${listing.host_id}`} className="mt-4 inline-block">
+          <Link href={`/profile/${listing.host_id}`} className="mt-4 flex items-center gap-2">
+            <Avatar
+              avatarUrl={host.avatar_url}
+              fallbackText={host.display_name || host.email_domain}
+              size="sm"
+            />
             <VerifiedBadge domain={host.email_domain} />
           </Link>
         )}

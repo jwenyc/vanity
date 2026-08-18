@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { Profile } from "@/lib/supabase/types";
 import { SCHOOLS_AND_COMPANIES } from "@/lib/schools-and-companies";
+import { Avatar } from "@/components/avatar";
 import { updateProfile, type UpdateProfileState } from "./actions";
 
 const initialState: UpdateProfileState = { status: "idle" };
@@ -13,12 +14,55 @@ const labelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400";
 
 export function EditProfileForm({ profile }: { profile: Profile }) {
   const [state, formAction, pending] = useActionState(updateProfile, initialState);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
 
   return (
     <form
       action={formAction}
       className="mb-8 flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
     >
+      <div className="flex flex-col gap-1.5">
+        <span className={labelClass}>Photo</span>
+        <div className="flex items-center gap-3">
+          <Avatar
+            avatarUrl={removeAvatar ? null : (preview ?? profile.avatar_url)}
+            fallbackText={profile.display_name || profile.email_domain}
+          />
+          <div className="flex flex-col gap-1">
+            <label className="cursor-pointer text-xs font-medium text-zinc-700 underline dark:text-zinc-300">
+              Choose photo
+              <input
+                type="file"
+                name="avatar"
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setPreview(URL.createObjectURL(file));
+                    setRemoveAvatar(false);
+                  }
+                }}
+              />
+            </label>
+            {(profile.avatar_url || preview) && !removeAvatar && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPreview(null);
+                  setRemoveAvatar(true);
+                }}
+                className="text-left text-xs font-medium text-zinc-400 underline hover:text-zinc-600 dark:hover:text-zinc-300"
+              >
+                Remove photo
+              </button>
+            )}
+          </div>
+        </div>
+        {removeAvatar && <input type="hidden" name="removeAvatar" value="on" />}
+      </div>
+
       <div className="flex flex-col gap-1.5">
         <label htmlFor="display_name" className={labelClass}>
           Name

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { Avatar } from "@/components/avatar";
 import { formatPrice } from "@/lib/format";
 import { MessageComposer } from "./message-composer";
 import { MessageList } from "./message-list";
@@ -32,7 +33,7 @@ export default async function MessageThreadPage({
   const { data: thread } = await supabase
     .from("message_threads")
     .select(
-      "*, listing:listings!listing_id(id, neighborhood, price_monthly, end_date), renter:profiles!renter_id(email_domain), host:profiles!host_id(email_domain)",
+      "*, listing:listings!listing_id(id, neighborhood, price_monthly, end_date), renter:profiles!renter_id(email_domain, display_name, avatar_url), host:profiles!host_id(email_domain, display_name, avatar_url)",
     )
     .eq("id", id)
     .single();
@@ -59,7 +60,8 @@ export default async function MessageThreadPage({
     .eq("id", id)
     .then();
 
-  const otherDomain = iAmRenter ? thread.host.email_domain : thread.renter.email_domain;
+  const other = iAmRenter ? thread.host : thread.renter;
+  const otherDomain = other.email_domain;
   const otherRole = iAmRenter ? "Host" : "Renter";
 
   const subletEnded = new Date(thread.listing.end_date) <= new Date();
@@ -81,10 +83,11 @@ export default async function MessageThreadPage({
               {formatPrice(thread.listing.price_monthly)}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <Link href={`/profile/${iAmRenter ? thread.host_id : thread.renter_id}`} className="flex items-center gap-2">
             <span className="text-xs text-zinc-400">{otherRole}</span>
+            <Avatar avatarUrl={other.avatar_url} fallbackText={other.display_name || otherDomain} size="sm" />
             <VerifiedBadge domain={otherDomain} />
-          </div>
+          </Link>
         </div>
       </div>
 

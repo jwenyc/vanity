@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { Avatar } from "@/components/avatar";
 import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ export default async function MessagesInboxPage() {
   const { data: threads } = await supabase
     .from("message_threads")
     .select(
-      "*, listing:listings!listing_id(neighborhood, price_monthly), renter:profiles!renter_id(email_domain), host:profiles!host_id(email_domain), messages(sender_id, created_at)",
+      "*, listing:listings!listing_id(neighborhood, price_monthly), renter:profiles!renter_id(email_domain, display_name, avatar_url), host:profiles!host_id(email_domain, display_name, avatar_url), messages(sender_id, created_at)",
     )
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "messages", ascending: false })
@@ -40,7 +41,8 @@ export default async function MessagesInboxPage() {
           <div className="flex flex-col gap-3">
             {threads.map((thread) => {
               const iAmRenter = thread.renter_id === user.id;
-              const otherDomain = iAmRenter ? thread.host.email_domain : thread.renter.email_domain;
+              const other = iAmRenter ? thread.host : thread.renter;
+              const otherDomain = other.email_domain;
               const otherRole = iAmRenter ? "Host" : "Renter";
 
               const lastMessage = thread.messages[0];
@@ -62,6 +64,7 @@ export default async function MessagesInboxPage() {
                       aria-label="Unread"
                     />
                   )}
+                  <Avatar avatarUrl={other.avatar_url} fallbackText={other.display_name || otherDomain} size="sm" />
                   <div className="flex flex-1 flex-col gap-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span

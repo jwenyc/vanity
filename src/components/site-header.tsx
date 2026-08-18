@@ -4,6 +4,7 @@ import { signOut } from "@/app/auth/actions";
 import { hasUnreadMessages } from "@/lib/unread-messages";
 import { VerifiedBadge } from "./verified-badge";
 import { MobileNav } from "./mobile-nav";
+import { Avatar } from "./avatar";
 
 export async function SiteHeader() {
   const supabase = await createClient();
@@ -12,13 +13,15 @@ export async function SiteHeader() {
   } = await supabase.auth.getUser();
 
   let emailDomain: string | null = null;
+  let avatarUrl: string | null = null;
   let unread = false;
   if (user) {
     const [{ data: profile }, unreadResult] = await Promise.all([
-      supabase.from("profiles").select("email_domain").eq("id", user.id).single(),
+      supabase.from("profiles").select("email_domain, avatar_url").eq("id", user.id).single(),
       hasUnreadMessages(supabase, user.id),
     ]);
     emailDomain = profile?.email_domain ?? null;
+    avatarUrl = profile?.avatar_url ?? null;
     unread = unreadResult;
   }
 
@@ -31,7 +34,8 @@ export async function SiteHeader() {
       {user ? (
         <div className="flex items-center gap-3">
           {emailDomain && (
-            <Link href={`/profile/${user.id}`} aria-label="Your profile">
+            <Link href={`/profile/${user.id}`} aria-label="Your profile" className="flex items-center gap-2">
+              <Avatar avatarUrl={avatarUrl} fallbackText={emailDomain} size="sm" />
               <VerifiedBadge domain={emailDomain} />
             </Link>
           )}

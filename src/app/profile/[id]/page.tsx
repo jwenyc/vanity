@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { ListingCard } from "@/components/listing-card";
 import { StarRating } from "@/components/star-rating";
+import { Avatar } from "@/components/avatar";
 import { EditProfileForm } from "./edit-profile-form";
 
 export const metadata: Metadata = {
@@ -61,9 +62,10 @@ export default async function ProfilePage({
     <main className="flex flex-1 flex-col px-6 py-8">
       <div className="mx-auto w-full max-w-md">
         <div className="mb-6 flex items-center gap-4">
-          <div className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-zinc-100 text-lg font-semibold text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
-            {(profile.display_name || profile.email_domain).charAt(0).toUpperCase()}
-          </div>
+          <Avatar
+            avatarUrl={profile.avatar_url}
+            fallbackText={profile.display_name || profile.email_domain}
+          />
           <div>
             <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
               {profile.display_name || "Vanity member"}
