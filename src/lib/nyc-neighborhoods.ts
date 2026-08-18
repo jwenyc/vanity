@@ -39,3 +39,22 @@ export const NYC_NEIGHBORHOODS = [
   "Hoboken, NJ",
   "Jersey City, NJ",
 ] as const;
+
+// A short, curated subset for quick-filter chips (homepage, etc.), grouped
+// by borough — the full list above is still what backs the free-text/
+// datalist inputs.
+export const POPULAR_NEIGHBORHOODS_BY_BOROUGH = {
+  Manhattan: [
+    "East Village",
+    "Chelsea",
+    "Murray Hill",
+    "Midtown",
+    "Upper East Side",
+    "Upper West Side",
+    "Financial District",
+  ],
+  Brooklyn: ["Williamsburg", "Park Slope", "Greenpoint"],
+  Queens: ["Astoria", "Long Island City"],
+} as const;
+
+export const POPULAR_NEIGHBORHOODS = Object.values(POPULAR_NEIGHBORHOODS_BY_BOROUGH).flat();

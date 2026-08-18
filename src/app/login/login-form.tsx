@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { sendMagicLink, type SendMagicLinkState } from "./actions";
 
@@ -53,6 +54,17 @@ export function LoginForm() {
       <p className="text-center text-xs text-zinc-400">
         No password. We&apos;ll email you a one-time link, and the domain on
         your email (e.g. &quot;company.com&quot;) becomes your verified badge.
+      </p>
+      <p className="text-center text-xs text-zinc-400">
+        By continuing, you agree to our{" "}
+        <Link href="/terms" className="underline hover:text-zinc-600 dark:hover:text-zinc-300">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="underline hover:text-zinc-600 dark:hover:text-zinc-300">
+          Privacy Policy
+        </Link>
+        .
       </p>
     </form>
   );

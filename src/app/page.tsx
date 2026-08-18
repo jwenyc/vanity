@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { ListingCard } from "@/components/listing-card";
+import { getThreadReadInfo } from "@/lib/unread-messages";
+import { POPULAR_NEIGHBORHOODS_BY_BOROUGH } from "@/lib/nyc-neighborhoods";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -55,33 +58,124 @@ export default async function Home() {
     .eq("id", user.id)
     .single();
 
+  // A small taste of the marketplace right on the homepage, rather than a
+  // dead end with just a button on it.
+  const { data: recentListings } = await supabase
+    .from("listings")
+    .select("*, host:profiles!host_id!inner(email_domain)")
+    .eq("approved", true)
+    .eq("status", "active")
+    .order("created_at", { ascending: false })
+    .limit(4);
+
+  const [threadReadInfo, { count: pendingCount }] = await Promise.all([
+    getThreadReadInfo(supabase, user.id),
+    supabase
+      .from("listings")
+      .select("id", { count: "exact", head: true })
+      .eq("host_id", user.id)
+      .eq("approved", false),
+  ]);
+  const unreadCount = threadReadInfo.filter((t) => t.unread).length;
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-        You&apos;re in.
-      </h1>
-      {profile?.email_domain && (
-        <div className="mt-3">
-          <VerifiedBadge domain={profile.email_domain} />
+    <main className="flex flex-1 flex-col px-6 py-10">
+      <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          You&apos;re in.
+        </h1>
+        {profile?.email_domain && (
+          <div className="mt-3">
+            <VerifiedBadge domain={profile.email_domain} />
+          </div>
+        )}
+        <Link
+          href="/listings"
+          className="mt-8 w-full max-w-xs rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+        >
+          Browse sublets
+        </Link>
+        <div className="mt-4 flex gap-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+          <Link href="/listings/new" className="hover:text-zinc-900 dark:hover:text-zinc-50">
+            Post a sublet
+          </Link>
+          <Link href="/listings/mine" className="hover:text-zinc-900 dark:hover:text-zinc-50">
+            My listings
+          </Link>
+        </div>
+      </div>
+
+      {(unreadCount > 0 || !!pendingCount) && (
+        <div className="mx-auto mt-10 flex w-full max-w-md flex-col gap-2">
+          {unreadCount > 0 && (
+            <Link
+              href="/messages"
+              className="flex items-center justify-between rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm dark:border-blue-500/30 dark:bg-blue-500/10"
+            >
+              <span className="font-medium text-blue-900 dark:text-blue-300">
+                {unreadCount} new message{unreadCount === 1 ? "" : "s"}
+              </span>
+              <span className="text-blue-700 dark:text-blue-400">View →</span>
+            </Link>
+          )}
+          {!!pendingCount && (
+            <Link
+              href="/listings/mine"
+              className="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm dark:border-amber-500/30 dark:bg-amber-500/10"
+            >
+              <span className="font-medium text-amber-900 dark:text-amber-300">
+                {pendingCount} listing{pendingCount === 1 ? "" : "s"} pending review
+              </span>
+              <span className="text-amber-700 dark:text-amber-400">View →</span>
+            </Link>
+          )}
         </div>
       )}
-      <Link
-        href="/listings"
-        className="mt-8 w-full max-w-xs rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-      >
-        Browse sublets
-      </Link>
-      <div className="mt-4 flex gap-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-        <Link href="/listings/new" className="hover:text-zinc-900 dark:hover:text-zinc-50">
-          Post a sublet
-        </Link>
-        <Link href="/listings/mine" className="hover:text-zinc-900 dark:hover:text-zinc-50">
-          My listings
-        </Link>
+
+      <div className="mx-auto mt-10 w-full max-w-md">
+        <h2 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+          Browse by neighborhood
+        </h2>
+        <div className="flex flex-col gap-3">
+          {Object.entries(POPULAR_NEIGHBORHOODS_BY_BOROUGH).map(([borough, neighborhoods]) => (
+            <div key={borough}>
+              <span className="text-xs font-medium text-zinc-400">{borough}</span>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {neighborhoods.map((n) => (
+                  <Link
+                    key={n}
+                    href={`/listings?neighborhood=${encodeURIComponent(n)}`}
+                    className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:text-zinc-50"
+                  >
+                    {n}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <p className="mt-8 max-w-sm text-xs text-zinc-400">
-        Messaging hosts directly in the app is next.
-      </p>
+
+      {recentListings && recentListings.length > 0 && (
+        <div className="mx-auto mt-10 w-full max-w-md">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+              Recently listed
+            </h2>
+            <Link
+              href="/listings"
+              className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            >
+              View all →
+            </Link>
+          </div>
+          <div className="flex flex-col gap-3">
+            {recentListings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} hostDomain={listing.host.email_domain} />
+            ))}
+          </div>
+        </div>
+      )}
     </main>
   );
 }
