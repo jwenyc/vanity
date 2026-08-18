@@ -485,3 +485,20 @@ create policy "avatars_delete_own"
     bucket_id = 'avatars'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- ---------------------------------------------------------------------------
+-- Public teaser count for /companies/[domain] landing pages — lets a
+-- signed-out visitor see "N active listings" without exposing any row
+-- data (everything else about listings still requires being signed in).
+-- ---------------------------------------------------------------------------
+create or replace function public.count_active_listings_for_domain(target_domain text)
+returns integer as $$
+  select count(*)::integer
+  from public.listings l
+  join public.profiles p on p.id = l.host_id
+  where l.approved = true
+    and l.status = 'active'
+    and lower(p.email_domain) = lower(target_domain);
+$$ language sql security definer set search_path = public stable;
+
+grant execute on function public.count_active_listings_for_domain(text) to anon, authenticated;

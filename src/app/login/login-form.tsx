@@ -6,7 +6,7 @@ import { sendMagicLink, type SendMagicLinkState } from "./actions";
 
 const initialState: SendMagicLinkState = { status: "idle" };
 
-export function LoginForm() {
+export function LoginForm({ next }: { next: string }) {
   const [state, formAction, pending] = useActionState(sendMagicLink, initialState);
 
   if (state.status === "success") {
@@ -24,6 +24,7 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      <input type="hidden" name="next" value={next} />
       <div className="flex flex-col gap-2">
         <label htmlFor="email" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
           School or work email

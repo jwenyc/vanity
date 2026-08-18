@@ -181,6 +181,10 @@ export type Database = {
         Args: Record<string, never>;
         Returns: boolean;
       };
+      count_active_listings_for_domain: {
+        Args: { target_domain: string };
+        Returns: number;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

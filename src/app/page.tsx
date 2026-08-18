@@ -5,6 +5,7 @@ import { VerifiedBadge } from "@/components/verified-badge";
 import { ListingCard } from "@/components/listing-card";
 import { getThreadReadInfo } from "@/lib/unread-messages";
 import { POPULAR_NEIGHBORHOODS_BY_BOROUGH } from "@/lib/nyc-neighborhoods";
+import { getCompanyDisplayName } from "@/lib/company-domains";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -166,6 +167,21 @@ export default async function Home() {
               <ListingCard key={listing.id} listing={listing} hostDomain={listing.host.email_domain} />
             ))}
           </div>
+        </div>
+      )}
+
+      {profile?.email_domain && (
+        <div className="mx-auto mt-10 w-full max-w-md rounded-2xl border border-dashed border-zinc-300 p-4 text-center dark:border-zinc-700">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            Know other interns at {getCompanyDisplayName(profile.email_domain)}? Share your
+            company&apos;s page with them:
+          </p>
+          <Link
+            href={`/companies/${profile.email_domain}`}
+            className="mt-2 inline-block text-sm font-medium text-zinc-900 underline dark:text-zinc-50"
+          >
+            vanitysublets.com/companies/{profile.email_domain}
+          </Link>
         </div>
       )}
 

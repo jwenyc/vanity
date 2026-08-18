@@ -1,20 +1,28 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { safeNextPath } from "@/lib/safe-next-path";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Sign in — Vanity",
 };
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next: nextParam } = await searchParams;
+  const next = safeNextPath(nextParam);
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (user) {
-    redirect("/");
+    redirect(next);
   }
 
   return (
@@ -28,7 +36,7 @@ export default async function LoginPage() {
             Sublets for interns and new grads in NYC.
           </p>
         </div>
-        <LoginForm />
+        <LoginForm next={next} />
       </div>
     </main>
   );
