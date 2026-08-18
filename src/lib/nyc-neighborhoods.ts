@@ -46,15 +46,36 @@ export const NYC_NEIGHBORHOODS = [
 export const POPULAR_NEIGHBORHOODS_BY_BOROUGH = {
   Manhattan: [
     "East Village",
+    "West Village",
+    "Greenwich Village",
     "Chelsea",
+    "Chinatown",
+    "Lower East Side",
     "Murray Hill",
+    "Gramercy",
     "Midtown",
     "Upper East Side",
     "Upper West Side",
     "Financial District",
+    "SoHo",
+    "NoHo",
+    "Tribeca",
+    "Hell's Kitchen",
+    "Harlem",
+    "Washington Heights",
+    "Inwood",
   ],
-  Brooklyn: ["Williamsburg", "Park Slope", "Greenpoint"],
-  Queens: ["Astoria", "Long Island City"],
+  Brooklyn: [
+    "Williamsburg",
+    "Park Slope",
+    "Greenpoint",
+    "Bushwick",
+    "Bed-Stuy",
+    "DUMBO",
+    "Crown Heights",
+    "Fort Greene",
+  ],
+  Queens: ["Astoria", "Long Island City", "Sunnyside", "Jackson Heights"],
 } as const;
 
 export const POPULAR_NEIGHBORHOODS = Object.values(POPULAR_NEIGHBORHOODS_BY_BOROUGH).flat();
