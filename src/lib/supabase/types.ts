@@ -48,6 +48,16 @@ export type Message = {
   created_at: string;
 };
 
+export type Review = {
+  id: string;
+  thread_id: string;
+  reviewer_id: string;
+  reviewee_id: string;
+  rating: number;
+  body: string;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -124,6 +134,39 @@ export type Database = {
           {
             foreignKeyName: "messages_sender_id_fkey";
             columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reviews: {
+        Row: Review;
+        Insert: Partial<Review> & {
+          thread_id: string;
+          reviewer_id: string;
+          reviewee_id: string;
+          rating: number;
+        };
+        Update: Partial<Review>;
+        Relationships: [
+          {
+            foreignKeyName: "reviews_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "message_threads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reviews_reviewer_id_fkey";
+            columns: ["reviewer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reviews_reviewee_id_fkey";
+            columns: ["reviewee_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];

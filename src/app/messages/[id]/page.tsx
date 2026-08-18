@@ -6,6 +6,8 @@ import { VerifiedBadge } from "@/components/verified-badge";
 import { formatPrice } from "@/lib/format";
 import { MessageComposer } from "./message-composer";
 import { MessageList } from "./message-list";
+import { ReviewForm } from "./review-form";
+import { StarRating } from "@/components/star-rating";
 
 export const metadata: Metadata = {
   title: "Conversation — Vanity",
@@ -30,7 +32,7 @@ export default async function MessageThreadPage({
   const { data: thread } = await supabase
     .from("message_threads")
     .select(
-      "*, listing:listings!listing_id(id, neighborhood, price_monthly), renter:profiles!renter_id(email_domain), host:profiles!host_id(email_domain)",
+      "*, listing:listings!listing_id(id, neighborhood, price_monthly, end_date), renter:profiles!renter_id(email_domain), host:profiles!host_id(email_domain)",
     )
     .eq("id", id)
     .single();
@@ -39,11 +41,12 @@ export default async function MessageThreadPage({
     notFound();
   }
 
-  const { data: messages } = await supabase
-    .from("messages")
-    .select("*")
-    .eq("thread_id", id)
-    .order("created_at", { ascending: true });
+  const [{ data: messages }, { data: reviews }] = await Promise.all([
+    supabase.from("messages").select("*").eq("thread_id", id).order("created_at", { ascending: true }),
+    // RLS already applies the double-blind rule: I always see my own, and
+    // either review only once both exist.
+    supabase.from("reviews").select("*").eq("thread_id", id),
+  ]);
 
   const iAmRenter = thread.renter_id === user.id;
 
@@ -58,6 +61,10 @@ export default async function MessageThreadPage({
 
   const otherDomain = iAmRenter ? thread.host.email_domain : thread.renter.email_domain;
   const otherRole = iAmRenter ? "Host" : "Renter";
+
+  const subletEnded = new Date(thread.listing.end_date) <= new Date();
+  const myReview = reviews?.find((r) => r.reviewer_id === user.id);
+  const otherReview = reviews?.find((r) => r.reviewer_id !== user.id);
 
   return (
     <main className="flex flex-1 flex-col">
@@ -84,6 +91,42 @@ export default async function MessageThreadPage({
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-3 overflow-y-auto px-6 py-6">
         <MessageList threadId={thread.id} currentUserId={user.id} initialMessages={messages ?? []} />
       </div>
+
+      {subletEnded && (
+        <div className="mx-auto w-full max-w-md px-6 pb-6">
+          {myReview ? (
+            <div className="flex flex-col gap-3">
+              <div className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+                <p className="mb-1 text-xs font-medium text-zinc-400">Your review</p>
+                <StarRating rating={myReview.rating} />
+                {myReview.body && (
+                  <p className="mt-1.5 text-sm text-zinc-700 dark:text-zinc-300">{myReview.body}</p>
+                )}
+              </div>
+              {otherReview ? (
+                <div className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+                  <p className="mb-1 text-xs font-medium text-zinc-400">
+                    {otherRole}&apos;s review
+                  </p>
+                  <StarRating rating={otherReview.rating} />
+                  {otherReview.body && (
+                    <p className="mt-1.5 text-sm text-zinc-700 dark:text-zinc-300">
+                      {otherReview.body}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-center text-xs text-zinc-400">
+                  Waiting for the {otherRole.toLowerCase()} to leave a review too — both show up
+                  once each of you has submitted one.
+                </p>
+              )}
+            </div>
+          ) : (
+            <ReviewForm threadId={thread.id} otherRole={otherRole} />
+          )}
+        </div>
+      )}
 
       <div className="mx-auto w-full max-w-md">
         <MessageComposer threadId={thread.id} />

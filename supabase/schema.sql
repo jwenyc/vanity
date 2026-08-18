@@ -375,3 +375,58 @@ drop trigger if exists threads_guard_update on public.message_threads;
 create trigger threads_guard_update
   before update on public.message_threads
   for each row execute function public.guard_thread_update();
+
+-- ---------------------------------------------------------------------------
+-- reviews: double-blind, tied to a message_thread (which already uniquely
+-- ties one renter + one host + one listing together). Each side can leave
+-- at most one review per thread. A review stays hidden from everyone
+-- (including its own subject, and the public) until the *other* side's
+-- review for the same thread also exists — then both become visible.
+-- ---------------------------------------------------------------------------
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  thread_id uuid not null references public.message_threads (id) on delete cascade,
+  reviewer_id uuid not null references public.profiles (id) on delete cascade,
+  reviewee_id uuid not null references public.profiles (id) on delete cascade,
+  rating int not null check (rating between 1 and 5),
+  body text not null default '',
+  created_at timestamptz not null default now(),
+  unique (thread_id, reviewer_id)
+);
+
+create index if not exists reviews_reviewee_id_idx on public.reviews (reviewee_id);
+
+alter table public.reviews enable row level security;
+
+-- You can only review a thread you're actually part of, and only the other
+-- participant (never yourself, never a stranger).
+drop policy if exists "reviews_insert_participant" on public.reviews;
+create policy "reviews_insert_participant"
+  on public.reviews for insert
+  to authenticated
+  with check (
+    reviewer_id = auth.uid()
+    and exists (
+      select 1 from public.message_threads t
+      where t.id = thread_id
+        and (
+          (t.renter_id = auth.uid() and t.host_id = reviewee_id)
+          or (t.host_id = auth.uid() and t.renter_id = reviewee_id)
+        )
+    )
+  );
+
+-- The double-blind rule: you can always see your own review, and anyone
+-- can see either review once both exist for that thread.
+drop policy if exists "reviews_select_own_or_revealed" on public.reviews;
+create policy "reviews_select_own_or_revealed"
+  on public.reviews for select
+  to authenticated
+  using (
+    reviewer_id = auth.uid()
+    or exists (
+      select 1 from public.reviews other
+      where other.thread_id = reviews.thread_id
+        and other.reviewer_id <> reviews.reviewer_id
+    )
+  );

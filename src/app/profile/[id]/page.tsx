@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { ListingCard } from "@/components/listing-card";
+import { StarRating } from "@/components/star-rating";
 import { EditProfileForm } from "./edit-profile-form";
 
 export const metadata: Metadata = {
@@ -39,6 +40,21 @@ export default async function ProfilePage({
     .eq("host_id", id)
     .order("created_at", { ascending: false });
 
+  // RLS's double-blind rule means only fully-revealed reviews (both sides
+  // submitted) ever show up here, since reviewer_id never equals the
+  // profile owner viewing their own page.
+  const { data: reviews } = await supabase
+    .from("reviews")
+    .select("*")
+    .eq("reviewee_id", id)
+    .order("created_at", { ascending: false });
+
+  const reviewCount = reviews?.length ?? 0;
+  const averageRating =
+    reviewCount > 0
+      ? (reviews ?? []).reduce((sum, r) => sum + r.rating, 0) / reviewCount
+      : null;
+
   const isOwnProfile = user.id === id;
 
   return (
@@ -52,8 +68,14 @@ export default async function ProfilePage({
             <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
               {profile.display_name || "Vanity member"}
             </h1>
-            <div className="mt-1">
+            <div className="mt-1 flex items-center gap-2">
               <VerifiedBadge domain={profile.email_domain} />
+              {averageRating !== null && (
+                <span className="flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+                  <StarRating rating={averageRating} />
+                  {averageRating.toFixed(1)} ({reviewCount})
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -75,6 +97,29 @@ export default async function ProfilePage({
           </div>
         ) : (
           <p className="text-sm text-zinc-400">No listings posted yet.</p>
+        )}
+
+        {reviewCount > 0 && (
+          <>
+            <h2 className="mb-3 mt-8 text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+              Reviews
+            </h2>
+            <div className="flex flex-col gap-3">
+              {(reviews ?? []).map((review) => (
+                <div
+                  key={review.id}
+                  className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
+                >
+                  <StarRating rating={review.rating} />
+                  {review.body && (
+                    <p className="mt-1.5 text-sm text-zinc-700 dark:text-zinc-300">
+                      {review.body}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </main>
