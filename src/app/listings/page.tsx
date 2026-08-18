@@ -21,6 +21,9 @@ const SORT_OPTIONS = {
   newest: { column: "created_at" as const, ascending: false },
   price_asc: { column: "price_monthly" as const, ascending: true },
   price_desc: { column: "price_monthly" as const, ascending: false },
+  // Same underlying DB order as "newest" — the company-first reordering
+  // happens client-side after the fetch, see below.
+  company_first: { column: "created_at" as const, ascending: false },
 };
 
 type SortKey = keyof typeof SORT_OPTIONS;
@@ -81,8 +84,21 @@ export default async function BrowseListingsPage({
   const { column, ascending } = SORT_OPTIONS[sort];
   query = query.order(column, { ascending }).range(rangeStart, rangeEnd);
 
-  const { data: listings, count, error } = await query;
+  const { data, count, error } = await query;
   const totalPages = count ? Math.max(1, Math.ceil(count / PAGE_SIZE)) : 1;
+
+  // Bubble listings from the viewer's own company/school to the top of
+  // this page's results, preserving the underlying (newest-first) order
+  // otherwise — Array.prototype.sort is stable, so ties don't reshuffle.
+  const myDomain = myProfile?.email_domain;
+  const listings =
+    sort === "company_first" && myDomain && data
+      ? [...data].sort((a, b) => {
+          const aMatch = a.host.email_domain === myDomain ? 0 : 1;
+          const bMatch = b.host.email_domain === myDomain ? 0 : 1;
+          return aMatch - bMatch;
+        })
+      : data;
 
   // Keep every active filter/sort when linking to the previous/next page.
   const pageHref = (targetPage: number) => {

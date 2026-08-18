@@ -105,6 +105,7 @@ export function SearchFilters({ myDomain }: { myDomain: string | null }) {
         </label>
         <select id="sort" name="sort" defaultValue="newest" className={inputClass}>
           <option value="newest">Newest</option>
+          {myDomain && <option value="company_first">My company first ({myDomain})</option>}
           <option value="price_asc">Price: low to high</option>
           <option value="price_desc">Price: high to low</option>
         </select>

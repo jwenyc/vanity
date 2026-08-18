@@ -68,13 +68,26 @@ export default async function Home() {
     .order("created_at", { ascending: false })
     .limit(4);
 
-  const [threadReadInfo, { count: pendingCount }] = await Promise.all([
+  const [threadReadInfo, { count: pendingCount }, { data: networkListings }] = await Promise.all([
     getThreadReadInfo(supabase, user.id),
     supabase
       .from("listings")
       .select("id", { count: "exact", head: true })
       .eq("host_id", user.id)
       .eq("approved", false),
+    // Listings from other people at the same company/school — the actual
+    // differentiator, so it's worth surfacing before the generic feed.
+    profile?.email_domain
+      ? supabase
+          .from("listings")
+          .select("*, host:profiles!host_id!inner(email_domain)")
+          .eq("approved", true)
+          .eq("status", "active")
+          .eq("host.email_domain", profile.email_domain)
+          .neq("host_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(4)
+      : Promise.resolve({ data: null }),
   ]);
   const unreadCount = threadReadInfo.filter((t) => t.unread).length;
 
@@ -129,6 +142,30 @@ export default async function Home() {
               <span className="text-amber-700 dark:text-amber-400">View →</span>
             </Link>
           )}
+        </div>
+      )}
+
+      {networkListings && networkListings.length > 0 && (
+        <div className="mx-auto mt-10 w-full max-w-md">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+              From your network
+            </h2>
+            <Link
+              href={`/listings?domain=${encodeURIComponent(profile?.email_domain ?? "")}`}
+              className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            >
+              View all →
+            </Link>
+          </div>
+          <p className="mb-3 text-xs text-zinc-400">
+            Other people at {profile?.email_domain} subletting on Vanity.
+          </p>
+          <div className="flex flex-col gap-3">
+            {networkListings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} hostDomain={listing.host.email_domain} />
+            ))}
+          </div>
         </div>
       )}
 
