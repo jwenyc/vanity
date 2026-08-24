@@ -32,14 +32,19 @@ export default async function CompanyLandingPage({
   } = await supabase.auth.getUser();
 
   if (user) {
-    const { data: listings } = await supabase
-      .from("listings")
-      .select("*, host:profiles!host_id!inner(email_domain)")
-      .eq("approved", true)
-      .eq("status", "active")
-      .eq("host.email_domain", domain)
-      .order("created_at", { ascending: false })
-      .limit(12);
+    const [{ data: listings }, { data: myProfile }] = await Promise.all([
+      supabase
+        .from("listings")
+        .select("*, host:profiles!host_id!inner(email_domain)")
+        .eq("approved", true)
+        .eq("status", "active")
+        .eq("host.email_domain", domain)
+        .order("created_at", { ascending: false })
+        .limit(12),
+      supabase.from("profiles").select("email_domain").eq("id", user.id).single(),
+    ]);
+
+    const isMyCompany = myProfile?.email_domain === domain;
 
     return (
       <main className="flex flex-1 flex-col px-6 py-10">
@@ -50,6 +55,17 @@ export default async function CompanyLandingPage({
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
             Listings from people at @{domain}.
           </p>
+
+          {!isMyCompany && myProfile?.email_domain && (
+            <p className="mt-2 rounded-xl bg-zinc-50 px-3 py-2 text-xs text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+              You&apos;re signed in with @{myProfile.email_domain} — you can still browse{" "}
+              {companyName}&apos;s listings here, or head to{" "}
+              <Link href="/listings" className="underline hover:text-zinc-700 dark:hover:text-zinc-300">
+                Browse
+              </Link>{" "}
+              for everything.
+            </p>
+          )}
 
           <div className="mt-6 flex gap-3">
             <Link
