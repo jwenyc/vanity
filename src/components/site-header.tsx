@@ -27,7 +27,7 @@ export async function SiteHeader() {
 
   return (
     <header className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-      <Link href="/" className="font-wordmark text-2xl text-zinc-900 dark:text-zinc-50">
+      <Link href="/" className="font-wordmark text-2xl font-bold text-zinc-900 dark:text-zinc-50">
         Vanity
       </Link>
 
