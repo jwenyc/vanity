@@ -11,6 +11,12 @@ export function SiteFooter() {
           <Link href="/privacy" className="hover:text-zinc-600 dark:hover:text-zinc-300">
             Privacy
           </Link>
+          <a
+            href="mailto:jerrywen2003@gmail.com"
+            className="hover:text-zinc-600 dark:hover:text-zinc-300"
+          >
+            Contact
+          </a>
         </div>
         <span>&copy; {new Date().getFullYear()} Vanity</span>
       </div>
