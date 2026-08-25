@@ -656,3 +656,120 @@ begin
     alter publication supabase_realtime add table public.offers;
   end if;
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- Trust & safety: reports (users flagging a listing or another user) and a
+-- suspension flag on profiles (the actual "ban" a report can lead to).
+-- Reports feed the existing manual /admin review queue rather than acting
+-- automatically — a single report never takes anything down by itself.
+-- ---------------------------------------------------------------------------
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references public.profiles (id) on delete cascade,
+  listing_id uuid references public.listings (id) on delete cascade,
+  reported_user_id uuid references public.profiles (id) on delete cascade,
+  reason text not null check (
+    reason in ('scam_or_fraud', 'inappropriate_content', 'harassment', 'fake_listing', 'other')
+  ),
+  details text,
+  status text not null default 'open' check (status in ('open', 'resolved')),
+  created_at timestamptz not null default now(),
+  -- Exactly one target: a report is about a listing OR a user, never both,
+  -- never neither.
+  constraint reports_exactly_one_target check (
+    (listing_id is not null) <> (reported_user_id is not null)
+  )
+);
+
+create index if not exists reports_status_idx on public.reports (status, created_at);
+
+alter table public.reports enable row level security;
+
+drop policy if exists "reports_insert_own" on public.reports;
+create policy "reports_insert_own"
+  on public.reports for insert
+  to authenticated
+  with check (reporter_id = auth.uid());
+
+-- Only admins ever read reports back — a reporter doesn't need to see their
+-- own submission again, and nobody else should see who reported what.
+drop policy if exists "reports_select_admin" on public.reports;
+create policy "reports_select_admin"
+  on public.reports for select
+  to authenticated
+  using (public.is_admin());
+
+drop policy if exists "reports_update_admin" on public.reports;
+create policy "reports_update_admin"
+  on public.reports for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+alter table public.profiles add column if not exists suspended boolean not null default false;
+
+-- Lets an admin's own session flip any profile's `suspended` flag, the same
+-- way is_admin() already lets an admin flip a listing's `approved` flag.
+drop policy if exists "profiles_update_admin" on public.profiles;
+create policy "profiles_update_admin"
+  on public.profiles for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+create or replace function public.is_suspended()
+returns boolean as $$
+  select coalesce((select suspended from public.profiles where id = auth.uid()), false);
+$$ language sql security definer set search_path = public stable;
+
+-- Re-declare the insert policies that create new user-facing content, each
+-- with "and not suspended" appended, so a suspended account is effectively
+-- muted (can't post listings, start conversations, send messages, or make
+-- offers) without needing a separate site-wide ban gate. They can still
+-- read/browse and respond to things already in flight.
+drop policy if exists "listings_insert_own" on public.listings;
+create policy "listings_insert_own"
+  on public.listings for insert
+  to authenticated
+  with check (host_id = auth.uid() and not public.is_suspended());
+
+drop policy if exists "threads_insert_as_renter" on public.message_threads;
+create policy "threads_insert_as_renter"
+  on public.message_threads for insert
+  to authenticated
+  with check (
+    auth.uid() = renter_id
+    and host_id = (select l.host_id from public.listings l where l.id = listing_id)
+    and not public.is_suspended()
+  );
+
+drop policy if exists "messages_insert_participant" on public.messages;
+create policy "messages_insert_participant"
+  on public.messages for insert
+  to authenticated
+  with check (
+    sender_id = auth.uid()
+    and exists (
+      select 1 from public.message_threads t
+      where t.id = thread_id
+        and (auth.uid() = t.renter_id or auth.uid() = t.host_id)
+    )
+    and not public.is_suspended()
+  );
+
+drop policy if exists "offers_insert_participant" on public.offers;
+create policy "offers_insert_participant"
+  on public.offers for insert
+  to authenticated
+  with check (
+    exists (
+      select 1 from public.message_threads t
+      where t.id = thread_id
+        and t.listing_id = listing_id
+        and (
+          (proposed_by = 'renter' and auth.uid() = t.renter_id)
+          or (proposed_by = 'host' and auth.uid() = t.host_id)
+        )
+    )
+    and not public.is_suspended()
+  );

@@ -11,6 +11,7 @@ export type Profile = {
   display_name: string | null;
   school_or_company: string | null;
   avatar_url: string | null;
+  suspended: boolean;
   created_at: string;
 };
 
@@ -60,6 +61,25 @@ export type Offer = {
   proposed_by: OfferProposedBy;
   status: OfferStatus;
   note: string | null;
+  created_at: string;
+};
+
+export type ReportReason =
+  | "scam_or_fraud"
+  | "inappropriate_content"
+  | "harassment"
+  | "fake_listing"
+  | "other";
+export type ReportStatus = "open" | "resolved";
+
+export type Report = {
+  id: string;
+  reporter_id: string;
+  listing_id: string | null;
+  reported_user_id: string | null;
+  reason: ReportReason;
+  details: string | null;
+  status: ReportStatus;
   created_at: string;
 };
 
@@ -210,6 +230,37 @@ export type Database = {
             columns: ["listing_id"];
             isOneToOne: false;
             referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reports: {
+        Row: Report;
+        Insert: Partial<Report> & {
+          reporter_id: string;
+          reason: ReportReason;
+        };
+        Update: Partial<Report>;
+        Relationships: [
+          {
+            foreignKeyName: "reports_reporter_id_fkey";
+            columns: ["reporter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_reported_user_id_fkey";
+            columns: ["reported_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { Avatar } from "@/components/avatar";
 import { ListingStatusBadge } from "@/components/listing-status-badge";
+import { ReportButton } from "@/components/report-button";
 import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
 import { startThread } from "./actions";
 import { ListingStatusControl } from "./listing-status-control";
@@ -121,6 +122,12 @@ export default async function ListingDetailPage({
                 </button>
               </form>
             )}
+          </div>
+        )}
+
+        {user && !isOwnListing && (
+          <div className="mt-3">
+            <ReportButton kind="listing" targetId={listing.id} label="Report this listing" />
           </div>
         )}
 

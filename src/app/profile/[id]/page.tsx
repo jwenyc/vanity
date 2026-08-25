@@ -5,6 +5,7 @@ import { VerifiedBadge } from "@/components/verified-badge";
 import { ListingCard } from "@/components/listing-card";
 import { StarRating } from "@/components/star-rating";
 import { Avatar } from "@/components/avatar";
+import { ReportButton } from "@/components/report-button";
 import { EditProfileForm } from "./edit-profile-form";
 
 export const metadata: Metadata = {
@@ -89,6 +90,12 @@ export default async function ProfilePage({
         )}
 
         {isOwnProfile && <EditProfileForm profile={profile} />}
+
+        {!isOwnProfile && (
+          <div className="mb-6">
+            <ReportButton kind="user" targetId={profile.id} label="Report this user" />
+          </div>
+        )}
 
         <h2 className="mb-3 text-lg font-semibold text-zinc-900 dark:text-zinc-50">Listings</h2>
         {listings && listings.length > 0 ? (
