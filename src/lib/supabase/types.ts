@@ -49,6 +49,20 @@ export type Message = {
   created_at: string;
 };
 
+export type OfferProposedBy = "renter" | "host";
+export type OfferStatus = "pending" | "accepted" | "declined" | "countered";
+
+export type Offer = {
+  id: string;
+  thread_id: string;
+  listing_id: string;
+  amount: number;
+  proposed_by: OfferProposedBy;
+  status: OfferStatus;
+  note: string | null;
+  created_at: string;
+};
+
 export type Review = {
   id: string;
   thread_id: string;
@@ -170,6 +184,32 @@ export type Database = {
             columns: ["reviewee_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      offers: {
+        Row: Offer;
+        Insert: Partial<Offer> & {
+          thread_id: string;
+          listing_id: string;
+          amount: number;
+          proposed_by: OfferProposedBy;
+        };
+        Update: Partial<Offer>;
+        Relationships: [
+          {
+            foreignKeyName: "offers_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "message_threads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "offers_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
             referencedColumns: ["id"];
           },
         ];

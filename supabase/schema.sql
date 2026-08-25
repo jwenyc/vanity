@@ -502,3 +502,157 @@ returns integer as $$
 $$ language sql security definer set search_path = public stable;
 
 grant execute on function public.count_active_listings_for_domain(text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- offers: structured rent-price negotiation attached to a message thread.
+-- Each row is one offer/counter-offer in a back-and-forth; only one 'pending'
+-- offer can exist per thread at a time (enforced by the partial unique index
+-- below), so it's always clear whose turn it is to respond. A "counter" is
+-- just the old row moving to 'countered' plus a fresh 'pending' row from the
+-- other side — see counterOffer() in src/app/messages/[id]/offer-actions.ts.
+-- ---------------------------------------------------------------------------
+create table if not exists public.offers (
+  id uuid primary key default gen_random_uuid(),
+  thread_id uuid not null references public.message_threads (id) on delete cascade,
+  listing_id uuid not null references public.listings (id) on delete cascade,
+  amount numeric(10, 2) not null check (amount > 0),
+  proposed_by text not null check (proposed_by in ('renter', 'host')),
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'declined', 'countered')),
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists offers_thread_id_idx on public.offers (thread_id, created_at);
+
+-- Only one open offer per conversation at a time.
+drop index if exists offers_one_pending_per_thread;
+create unique index offers_one_pending_per_thread on public.offers (thread_id) where status = 'pending';
+
+alter table public.offers enable row level security;
+
+drop policy if exists "offers_select_participant" on public.offers;
+create policy "offers_select_participant"
+  on public.offers for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.message_threads t
+      where t.id = thread_id
+        and (auth.uid() = t.renter_id or auth.uid() = t.host_id)
+    )
+  );
+
+-- You can only ever propose "as" the side you actually are in the thread —
+-- stops a renter from pretending to counter as the host, or vice versa.
+drop policy if exists "offers_insert_participant" on public.offers;
+create policy "offers_insert_participant"
+  on public.offers for insert
+  to authenticated
+  with check (
+    exists (
+      select 1 from public.message_threads t
+      where t.id = thread_id
+        and t.listing_id = listing_id
+        and (
+          (proposed_by = 'renter' and auth.uid() = t.renter_id)
+          or (proposed_by = 'host' and auth.uid() = t.host_id)
+        )
+    )
+  );
+
+drop policy if exists "offers_update_participant" on public.offers;
+create policy "offers_update_participant"
+  on public.offers for update
+  to authenticated
+  using (
+    exists (
+      select 1 from public.message_threads t
+      where t.id = thread_id
+        and (auth.uid() = t.renter_id or auth.uid() = t.host_id)
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.message_threads t
+      where t.id = thread_id
+        and (auth.uid() = t.renter_id or auth.uid() = t.host_id)
+    )
+  );
+
+-- Only the *other* side of an offer can respond to it (accept/decline/mark
+-- countered) while it's still pending, and only `status` ever changes on an
+-- update — everything else about a past offer is a fixed record. Mirrors the
+-- guard_thread_update / guard_listing_approval pattern above.
+create or replace function public.guard_offer_update()
+returns trigger as $$
+declare
+  v_renter uuid;
+  v_host uuid;
+begin
+  if auth.role() = 'service_role' then
+    return new;
+  end if;
+
+  select renter_id, host_id into v_renter, v_host
+  from public.message_threads where id = old.thread_id;
+
+  new.thread_id := old.thread_id;
+  new.listing_id := old.listing_id;
+  new.amount := old.amount;
+  new.proposed_by := old.proposed_by;
+  new.note := old.note;
+  new.created_at := old.created_at;
+
+  if old.status <> 'pending' then
+    new.status := old.status;
+    return new;
+  end if;
+
+  if old.proposed_by = 'renter' and auth.uid() <> v_host then
+    new.status := old.status;
+  elsif old.proposed_by = 'host' and auth.uid() <> v_renter then
+    new.status := old.status;
+  elsif new.status not in ('accepted', 'declined', 'countered') then
+    new.status := old.status;
+  end if;
+
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+drop trigger if exists offers_guard_update on public.offers;
+create trigger offers_guard_update
+  before update on public.offers
+  for each row execute function public.guard_offer_update();
+
+-- Accepting an offer books the listing automatically — same end state as a
+-- host manually flipping status via the listing page — regardless of which
+-- side (renter or host) clicked Accept.
+create or replace function public.apply_accepted_offer()
+returns trigger as $$
+begin
+  if new.status = 'accepted' and old.status is distinct from 'accepted' then
+    update public.listings
+    set status = 'booked'
+    where id = new.listing_id and status = 'active';
+  end if;
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+drop trigger if exists offers_apply_accepted on public.offers;
+create trigger offers_apply_accepted
+  after update on public.offers
+  for each row execute function public.apply_accepted_offer();
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'offers'
+  ) then
+    alter publication supabase_realtime add table public.offers;
+  end if;
+end $$;

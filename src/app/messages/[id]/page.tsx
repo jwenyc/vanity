@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { formatPrice } from "@/lib/format";
 import { MessageComposer } from "./message-composer";
 import { MessageList } from "./message-list";
+import { OfferPanel } from "./offer-panel";
 import { ReviewForm } from "./review-form";
 import { StarRating } from "@/components/star-rating";
 
@@ -33,7 +34,7 @@ export default async function MessageThreadPage({
   const { data: thread } = await supabase
     .from("message_threads")
     .select(
-      "*, listing:listings!listing_id(id, neighborhood, price_monthly, end_date), renter:profiles!renter_id(email_domain, display_name, avatar_url), host:profiles!host_id(email_domain, display_name, avatar_url)",
+      "*, listing:listings!listing_id(id, neighborhood, price_monthly, end_date, status), renter:profiles!renter_id(email_domain, display_name, avatar_url), host:profiles!host_id(email_domain, display_name, avatar_url)",
     )
     .eq("id", id)
     .single();
@@ -42,11 +43,12 @@ export default async function MessageThreadPage({
     notFound();
   }
 
-  const [{ data: messages }, { data: reviews }] = await Promise.all([
+  const [{ data: messages }, { data: reviews }, { data: offers }] = await Promise.all([
     supabase.from("messages").select("*").eq("thread_id", id).order("created_at", { ascending: true }),
     // RLS already applies the double-blind rule: I always see my own, and
     // either review only once both exist.
     supabase.from("reviews").select("*").eq("thread_id", id),
+    supabase.from("offers").select("*").eq("thread_id", id).order("created_at", { ascending: true }),
   ]);
 
   const iAmRenter = thread.renter_id === user.id;
@@ -90,6 +92,13 @@ export default async function MessageThreadPage({
           </Link>
         </div>
       </div>
+
+      <OfferPanel
+        threadId={thread.id}
+        currentUserRole={iAmRenter ? "renter" : "host"}
+        listingActive={thread.listing.status === "active"}
+        initialOffers={offers ?? []}
+      />
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-3 overflow-y-auto px-6 py-6">
         <MessageList threadId={thread.id} currentUserId={user.id} initialMessages={messages ?? []} />

@@ -102,14 +102,26 @@ export default async function ListingDetailPage({
         </p>
 
         {user && !isOwnListing && (
-          <form action={startThread.bind(null, listing.id)} className="mt-6">
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-            >
-              Message host
-            </button>
-          </form>
+          <div className="mt-6 flex gap-3">
+            <form action={startThread.bind(null, listing.id)} className="flex-1">
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+              >
+                Message host
+              </button>
+            </form>
+            {listing.status === "active" && (
+              <form action={startThread.bind(null, listing.id)} className="flex-1">
+                <button
+                  type="submit"
+                  className="w-full rounded-xl border border-zinc-300 px-4 py-3 text-base font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                >
+                  Make an offer
+                </button>
+              </form>
+            )}
+          </div>
         )}
 
         {isOwnListing && !listing.approved && (
