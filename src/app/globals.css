@@ -30,19 +30,18 @@
   --color-zinc-900: #1c1917;
   --color-zinc-950: #0c0a09;
 
-  /* Brand accent — a warm terracotta, used for primary actions, links, and
-     highlights. Picked to sit comfortably alongside the sunset skyline
-     hero photo and the serif "Vanity" wordmark. */
-  --color-accent-50: #fdf4ef;
-  --color-accent-100: #fbe6da;
-  --color-accent-200: #f5cab0;
-  --color-accent-300: #eda87d;
-  --color-accent-400: #e08355;
-  --color-accent-500: #c96a3e;
-  --color-accent-600: #b85a3e;
-  --color-accent-700: #964a34;
-  --color-accent-800: #7a3d2d;
-  --color-accent-900: #5c2c1f;
+  /* Brand accent — a navy blue, used for primary actions, links, and
+     highlights. */
+  --color-accent-50: #eef1f5;
+  --color-accent-100: #dce3ec;
+  --color-accent-200: #b8c7d9;
+  --color-accent-300: #8fa4bf;
+  --color-accent-400: #5d7a9c;
+  --color-accent-500: #3c5a7c;
+  --color-accent-600: #28405e;
+  --color-accent-700: #1e324a;
+  --color-accent-800: #172638;
+  --color-accent-900: #101a26;
 }
 
 @media (prefers-color-scheme: dark) {

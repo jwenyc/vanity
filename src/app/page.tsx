@@ -6,6 +6,7 @@ import { ListingCard } from "@/components/listing-card";
 import { getThreadReadInfo } from "@/lib/unread-messages";
 import { POPULAR_NEIGHBORHOODS_BY_BOROUGH } from "@/lib/nyc-neighborhoods";
 import { getCompanyDisplayName } from "@/lib/company-domains";
+import { NeighborhoodSelect } from "@/components/neighborhood-select";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -191,20 +192,7 @@ export default async function Home() {
         </h2>
         <div className="flex flex-col gap-3">
           {Object.entries(POPULAR_NEIGHBORHOODS_BY_BOROUGH).map(([borough, neighborhoods]) => (
-            <div key={borough}>
-              <span className="text-xs font-medium text-zinc-400">{borough}</span>
-              <div className="mt-1.5 flex flex-wrap gap-2">
-                {neighborhoods.map((n) => (
-                  <Link
-                    key={n}
-                    href={`/listings?neighborhood=${encodeURIComponent(n)}`}
-                    className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:text-zinc-50"
-                  >
-                    {n}
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <NeighborhoodSelect key={borough} borough={borough} neighborhoods={neighborhoods} />
           ))}
         </div>
       </div>
