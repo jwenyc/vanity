@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fdfaf7;
+  --foreground: #2b211c;
 }
 
 @theme inline {
@@ -11,12 +11,44 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-wordmark: "Times New Roman", Times, serif;
+
+  /* Warm neutral scale, replacing the default cool zinc scale. Every
+     bg-zinc, text-zinc, and border-zinc class already used across the app
+     picks up this token set automatically, so overriding it here re-tints
+     the whole site warm without touching every component individually.
+     Values match Tailwinds own stone scale, sized to hold the same
+     contrast ratios as zinc at each step. */
+  --color-zinc-50: #fafaf9;
+  --color-zinc-100: #f5f5f4;
+  --color-zinc-200: #e7e5e4;
+  --color-zinc-300: #d6d3d1;
+  --color-zinc-400: #a8a29e;
+  --color-zinc-500: #78716c;
+  --color-zinc-600: #57534e;
+  --color-zinc-700: #44403c;
+  --color-zinc-800: #292524;
+  --color-zinc-900: #1c1917;
+  --color-zinc-950: #0c0a09;
+
+  /* Brand accent — a warm terracotta, used for primary actions, links, and
+     highlights. Picked to sit comfortably alongside the sunset skyline
+     hero photo and the serif "Vanity" wordmark. */
+  --color-accent-50: #fdf4ef;
+  --color-accent-100: #fbe6da;
+  --color-accent-200: #f5cab0;
+  --color-accent-300: #eda87d;
+  --color-accent-400: #e08355;
+  --color-accent-500: #c96a3e;
+  --color-accent-600: #b85a3e;
+  --color-accent-700: #964a34;
+  --color-accent-800: #7a3d2d;
+  --color-accent-900: #5c2c1f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #1a1512;
+    --foreground: #f2ece5;
   }
 }
 

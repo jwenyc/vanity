@@ -107,7 +107,7 @@ export default async function ListingDetailPage({
             <form action={startThread.bind(null, listing.id)} className="flex-1">
               <button
                 type="submit"
-                className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                className="w-full rounded-xl bg-accent-600 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-700"
               >
                 Message host
               </button>

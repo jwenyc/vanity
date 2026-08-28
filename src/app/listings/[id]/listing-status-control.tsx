@@ -29,7 +29,7 @@ export function ListingStatusControl({
                 i > 0 ? "border-l border-zinc-300 dark:border-zinc-700" : ""
               } ${
                 option.value === status
-                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                  ? "bg-accent-600 text-white"
                   : "bg-white text-zinc-500 hover:bg-zinc-50 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900"
               }`}
             >

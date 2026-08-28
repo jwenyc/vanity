@@ -100,7 +100,7 @@ export function MessageList({
             <div
               className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap ${
                 isMine
-                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                  ? "bg-accent-600 text-white"
                   : "bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-50"
               }`}
             >

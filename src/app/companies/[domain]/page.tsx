@@ -70,7 +70,7 @@ export default async function CompanyLandingPage({
           <div className="mt-6 flex gap-3">
             <Link
               href="/listings/new"
-              className="rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-700"
             >
               Post a sublet
             </Link>
@@ -125,7 +125,7 @@ export default async function CompanyLandingPage({
 
         <Link
           href={`/login?next=${encodeURIComponent(`/companies/${domain}`)}`}
-          className="mt-8 inline-block w-full rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="mt-8 inline-block w-full rounded-xl bg-accent-600 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-700"
         >
           Sign in with your @{domain} email
         </Link>

@@ -133,7 +133,7 @@ export function ListingForm() {
           type="file"
           accept="image/png,image/jpeg,image/webp,image/gif"
           multiple
-          className="w-full rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-500 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-900 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400 dark:file:bg-white dark:file:text-zinc-900"
+          className="w-full rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-500 file:mr-3 file:rounded-lg file:border-0 file:bg-accent-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400 dark:file:bg-white dark:file:text-zinc-900"
         />
       </div>
 
@@ -144,7 +144,7 @@ export function ListingForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+        className="w-full rounded-xl bg-accent-600 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-700 disabled:opacity-60"
       >
         {pending ? "Posting…" : "Post your sublet"}
       </button>

@@ -33,7 +33,7 @@ export default async function MyListingsPage() {
           </h1>
           <Link
             href="/listings/new"
-            className="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="rounded-xl bg-accent-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-700"
           >
             + Post
           </Link>
@@ -52,7 +52,7 @@ export default async function MyListingsPage() {
             </p>
             <Link
               href="/listings/new"
-              className="rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-700"
             >
               Post your sublet
             </Link>

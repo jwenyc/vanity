@@ -38,7 +38,7 @@ export function MessageComposer({ threadId }: { threadId: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-700 disabled:opacity-60"
         >
           Send
         </button>

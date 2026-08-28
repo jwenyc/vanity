@@ -114,7 +114,7 @@ export function SearchFilters({ myDomain }: { myDomain: string | null }) {
       <div className="mt-1 flex gap-2">
         <button
           type="submit"
-          className="flex-1 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="flex-1 rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-700"
         >
           Search
         </button>

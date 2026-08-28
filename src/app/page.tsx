@@ -35,7 +35,7 @@ export default async function Home() {
           </p>
           <Link
             href="/login"
-            className="mt-8 w-full max-w-xs rounded-xl bg-white px-4 py-3 text-base font-semibold text-zinc-900 transition-colors hover:bg-zinc-200"
+            className="mt-8 w-full max-w-xs rounded-xl bg-accent-600 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-700"
           >
             Sign in to browse
           </Link>
@@ -105,7 +105,7 @@ export default async function Home() {
         )}
         <Link
           href="/listings"
-          className="mt-8 w-full max-w-xs rounded-xl bg-zinc-900 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="mt-8 w-full max-w-xs rounded-xl bg-accent-600 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-700"
         >
           Browse sublets
         </Link>
