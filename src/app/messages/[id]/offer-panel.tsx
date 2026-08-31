@@ -76,7 +76,7 @@ export function OfferPanel({
 
   return (
     <div className="mx-auto w-full max-w-md px-6 pt-6">
-      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+      <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-card dark:bg-zinc-900">
         <p className="text-xs font-medium text-zinc-400">Rent offer</p>
 
         {accepted && (

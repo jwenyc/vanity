@@ -14,7 +14,7 @@ export function ReviewForm({ threadId, otherRole }: { threadId: string; otherRol
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
+      className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-card dark:bg-zinc-900"
     >
       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
         How was your experience with this {otherRole.toLowerCase()}?

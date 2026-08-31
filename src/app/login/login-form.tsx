@@ -11,7 +11,7 @@ export function LoginForm({ next }: { next: string }) {
 
   if (state.status === "success") {
     return (
-      <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-center dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="rounded-2xl bg-white p-6 text-center shadow-card dark:bg-zinc-900">
         <p className="text-base font-medium text-zinc-900 dark:text-zinc-50">
           {state.message}
         </p>
@@ -23,7 +23,10 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form
+      action={formAction}
+      className="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-card dark:bg-zinc-900"
+    >
       <input type="hidden" name="next" value={next} />
       <div className="flex flex-col gap-2">
         <label htmlFor="email" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">

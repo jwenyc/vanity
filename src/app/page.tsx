@@ -24,10 +24,14 @@ export default async function Home() {
           priority
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#140f0c]/90 via-[#140f0c]/45 to-[#140f0c]/10" />
 
         <div className="relative z-10 flex flex-col items-center">
-          <h1 className="max-w-sm text-3xl font-semibold tracking-tight text-white">
+          <span className="mb-4 rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-zinc-100">
+            NYC · Summer sublets
+          </span>
+
+          <h1 className="max-w-sm text-4xl font-serif font-medium tracking-tight text-white">
             Find your summer sublet in NYC
           </h1>
           <p className="mt-3 max-w-xs text-base text-zinc-200">
@@ -36,9 +40,21 @@ export default async function Home() {
           </p>
           <Link
             href="/login"
-            className="mt-8 w-full max-w-xs rounded-xl bg-accent-600 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-700"
+            className="mt-8 flex w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-zinc-50 px-6 py-3.5 text-base font-semibold text-accent-700 shadow-card transition-transform hover:-translate-y-0.5"
           >
             Sign in to browse
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </Link>
         </div>
 
@@ -96,7 +112,7 @@ export default async function Home() {
   return (
     <main className="flex flex-1 flex-col px-6 py-10">
       <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+        <h1 className="text-2xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
           You&apos;re in.
         </h1>
         {profile?.email_domain && (

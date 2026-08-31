@@ -29,7 +29,7 @@ export default async function LoginPage({
     <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-2xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
             Sign in to Vanity
           </h1>
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">

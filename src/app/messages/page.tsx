@@ -33,7 +33,7 @@ export default async function MessagesInboxPage() {
   return (
     <main className="flex flex-1 flex-col px-6 py-8">
       <div className="mx-auto w-full max-w-md">
-        <h1 className="mb-6 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+        <h1 className="mb-6 text-2xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
           Messages
         </h1>
 

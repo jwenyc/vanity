@@ -68,7 +68,7 @@ export default async function ProfilePage({
             fallbackText={profile.display_name || profile.email_domain}
           />
           <div>
-            <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+            <h1 className="font-serif text-xl font-medium text-zinc-900 dark:text-zinc-50">
               {profile.display_name || "Vanity member"}
             </h1>
             <div className="mt-1 flex items-center gap-2">
@@ -117,7 +117,7 @@ export default async function ProfilePage({
               {(reviews ?? []).map((review) => (
                 <div
                   key={review.id}
-                  className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
+                  className="rounded-2xl bg-white p-4 shadow-card dark:bg-zinc-900"
                 >
                   <StarRating rating={review.rating} />
                   {review.body && (

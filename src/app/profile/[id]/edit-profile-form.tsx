@@ -20,7 +20,7 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
   return (
     <form
       action={formAction}
-      className="mb-8 flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
+      className="mb-8 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-card dark:bg-zinc-900"
     >
       <div className="flex flex-col gap-1.5">
         <span className={labelClass}>Photo</span>

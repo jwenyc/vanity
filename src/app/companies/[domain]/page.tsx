@@ -49,7 +49,7 @@ export default async function CompanyLandingPage({
     return (
       <main className="flex flex-1 flex-col px-6 py-10">
         <div className="mx-auto w-full max-w-md">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-2xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
             NYC sublets for {companyName} interns
           </h1>
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -108,7 +108,7 @@ export default async function CompanyLandingPage({
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
       <div className="w-full max-w-sm">
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+        <h1 className="text-3xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
           NYC sublets for {companyName} interns
         </h1>
         <p className="mt-3 text-base text-zinc-500 dark:text-zinc-400">

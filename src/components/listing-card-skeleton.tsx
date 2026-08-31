@@ -1,15 +1,15 @@
 import { Skeleton } from "./skeleton";
 
-// Mirrors ListingCard's layout so loading states don't cause a layout
-// shift when the real content pops in.
+// Mirrors ListingCard's photo-forward layout so loading states don't cause
+// a layout shift when the real content pops in.
 export function ListingCardSkeleton() {
   return (
-    <div className="flex gap-4 rounded-2xl border border-zinc-200 p-3 dark:border-zinc-800">
-      <Skeleton className="h-20 w-20 flex-none rounded-xl" />
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
-        <Skeleton className="h-4 w-2/3" />
-        <Skeleton className="h-3.5 w-1/2" />
-        <Skeleton className="h-3.5 w-1/3" />
+    <div className="overflow-hidden rounded-2xl bg-white shadow-card dark:bg-zinc-900">
+      <Skeleton className="h-40 w-full rounded-none" />
+      <div className="flex flex-col gap-2.5 p-4">
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="h-3.5 w-3/4" />
+        <Skeleton className="h-5 w-1/3" />
       </div>
     </div>
   );
@@ -17,7 +17,7 @@ export function ListingCardSkeleton() {
 
 export function ListingCardSkeletonList({ count = 3 }: { count?: number }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {Array.from({ length: count }).map((_, i) => (
         <ListingCardSkeleton key={i} />
       ))}

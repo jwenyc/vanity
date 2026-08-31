@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           ← Back to Vanity
         </Link>
 
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+        <h1 className="text-2xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
           Privacy Policy
         </h1>
         <p className="mt-2 text-xs text-zinc-400">Last updated August 2026</p>

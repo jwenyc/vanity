@@ -9,7 +9,7 @@ const labelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400";
 
 export function SearchFilters({ myDomain }: { myDomain: string | null }) {
   return (
-    <form method="get" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+    <form method="get" className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-card dark:bg-zinc-900">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="neighborhood" className={labelClass}>
           Neighborhood

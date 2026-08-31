@@ -8,9 +8,15 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-wordmark: "Times New Roman", Times, serif;
+  --font-sans: var(--font-body-sans), system-ui, sans-serif;
+  --font-serif: var(--font-heading-serif), Georgia, serif;
+  --font-wordmark: var(--font-heading-serif), Georgia, serif;
+
+  /* A single warm, soft shadow used on every elevated card (listing
+     cards, panels, the search filter card) — the flat bordered-only
+     look had no depth at all. Tinted from the warm foreground color
+     rather than pure black, so it reads as a shadow, not a smudge. */
+  --shadow-card: 0 1px 2px rgba(43, 33, 28, 0.04), 0 10px 28px rgba(43, 33, 28, 0.08);
 
   /* Warm neutral scale, replacing the default cool zinc scale. Every
      bg-zinc, text-zinc, and border-zinc class already used across the app
@@ -48,6 +54,10 @@
   :root {
     --background: #1a1512;
     --foreground: #f2ece5;
+    /* A dark card shadow barely reads against an already-dark page, so
+       dark mode leans on a soft light glow instead — paired with cards
+       using a lighter surface than the page background (see components). */
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(242, 236, 229, 0.06);
   }
 }
 

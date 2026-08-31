@@ -62,18 +62,30 @@ export default async function ListingDetailPage({
                 key={url}
                 src={url}
                 alt=""
-                className="aspect-square w-full rounded-xl object-cover"
+                className="aspect-square w-full rounded-xl object-cover shadow-card"
               />
             ))
           ) : (
-            <div className="col-span-2 flex aspect-video w-full items-center justify-center rounded-xl bg-zinc-100 text-sm text-zinc-400 dark:bg-zinc-900">
-              No photos yet
+            <div className="relative col-span-2 aspect-video w-full overflow-hidden rounded-2xl bg-gradient-to-br from-accent-600 via-accent-500 to-accent-300 shadow-card">
+              <svg
+                viewBox="0 0 400 200"
+                className="absolute inset-0 h-full w-full opacity-30"
+                aria-hidden="true"
+              >
+                <rect x="40" y="40" width="70" height="160" fill="#fdfaf7" />
+                <rect x="130" y="72" width="55" height="128" fill="#fdfaf7" />
+                <rect x="205" y="16" width="80" height="184" fill="#fdfaf7" />
+                <rect x="305" y="88" width="60" height="112" fill="#fdfaf7" />
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center text-sm font-medium text-white/90">
+                No photos yet
+              </span>
             </div>
           )}
         </div>
 
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-2xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
             {listing.neighborhood}
           </h1>
           <ListingStatusBadge approved={listing.approved} status={listing.status} />
@@ -138,7 +150,7 @@ export default async function ListingDetailPage({
         )}
 
         {isOwnListing && (
-          <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+          <div className="mt-6 flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-card dark:bg-zinc-900">
             <ListingStatusControl listingId={listing.id} status={listing.status} />
             <div className="flex items-center justify-between">
               <Link
