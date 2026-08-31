@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { contactInfoWarning, findContactInfo } from "@/lib/contact-filter";
+import { notifyNewMessage } from "@/lib/notifications";
 
 export interface SendMessageState {
   status: "idle" | "error";
@@ -40,6 +41,10 @@ export async function sendMessage(
   if (error) {
     return { status: "error", message: error.message };
   }
+
+  // Fire and forget — the message already sent successfully; a slow or
+  // failed notification email shouldn't hold up the response.
+  void notifyNewMessage(supabase, threadId, user.id);
 
   revalidatePath(`/messages/${threadId}`);
   return { status: "idle" };

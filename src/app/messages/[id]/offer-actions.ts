@@ -4,8 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { contactInfoWarning, findContactInfo } from "@/lib/contact-filter";
+import { notifyOfferEvent } from "@/lib/notifications";
 import type { Database, OfferProposedBy } from "@/lib/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+function otherRole(role: OfferProposedBy): OfferProposedBy {
+  return role === "renter" ? "host" : "renter";
+}
 
 export interface OfferFormState {
   status: "idle" | "error";
@@ -79,6 +84,8 @@ export async function makeOffer(
     return { status: "error", message: error.message };
   }
 
+  void notifyOfferEvent(supabase, threadId, "new_offer", otherRole(found.role), amount);
+
   revalidatePath(`/messages/${threadId}`);
   return { status: "idle" };
 }
@@ -135,6 +142,8 @@ export async function counterOffer(
 
   if (insertError) return { status: "error", message: insertError.message };
 
+  void notifyOfferEvent(supabase, threadId, "new_offer", otherRole(found.role), amount);
+
   revalidatePath(`/messages/${threadId}`);
   return { status: "idle" };
 }
@@ -156,11 +165,24 @@ export async function respondToOffer(
 
   const { data: offer } = await supabase
     .from("offers")
-    .select("listing_id")
+    .select("listing_id, proposed_by, amount")
     .eq("id", offerId)
     .single();
 
-  await supabase.from("offers").update({ status }).eq("id", offerId).eq("status", "pending");
+  const { data: updated } = await supabase
+    .from("offers")
+    .update({ status })
+    .eq("id", offerId)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+
+  // Only notify if the update actually took effect — guards against
+  // notifying on a no-op update that guard_offer_update silently blocked
+  // (e.g. someone trying to respond to their own offer).
+  if (updated && offer) {
+    void notifyOfferEvent(supabase, threadId, status, offer.proposed_by, offer.amount);
+  }
 
   revalidatePath(`/messages/${threadId}`);
   if (offer) {
