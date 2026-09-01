@@ -56,6 +56,12 @@ export async function SiteHeader() {
               My listings
             </Link>
             <Link
+              href="/saved"
+              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            >
+              Saved
+            </Link>
+            <Link
               href="/messages"
               className="flex items-center gap-1.5 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
             >

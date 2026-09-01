@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ListingCard } from "@/components/listing-card";
+import { getFavoritedIds } from "@/lib/favorites";
 import { SearchFilters } from "./search-filters";
 
 const PAGE_SIZE = 12;
@@ -84,7 +85,10 @@ export default async function BrowseListingsPage({
   const { column, ascending } = SORT_OPTIONS[sort];
   query = query.order(column, { ascending }).range(rangeStart, rangeEnd);
 
-  const { data, count, error } = await query;
+  const [{ data, count, error }, favoritedIds] = await Promise.all([
+    query,
+    getFavoritedIds(supabase, user.id),
+  ]);
   const totalPages = count ? Math.max(1, Math.ceil(count / PAGE_SIZE)) : 1;
 
   // Bubble listings from the viewer's own company/school to the top of
@@ -130,7 +134,12 @@ export default async function BrowseListingsPage({
 
           {!error && listings && listings.length > 0 ? (
             listings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} hostDomain={listing.host.email_domain} />
+              <ListingCard
+                key={listing.id}
+                listing={listing}
+                hostDomain={listing.host.email_domain}
+                isFavorited={favoritedIds.has(listing.id)}
+              />
             ))
           ) : (
             <div className="rounded-2xl border border-dashed border-zinc-300 px-6 py-12 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">

@@ -504,6 +504,41 @@ $$ language sql security definer set search_path = public stable;
 grant execute on function public.count_active_listings_for_domain(text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
+-- favorites: a renter bookmarking a listing to come back to later. Purely
+-- personal — nobody but the favoriter (not even the host) can see whose
+-- favorites list a listing is on.
+-- ---------------------------------------------------------------------------
+create table if not exists public.favorites (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  listing_id uuid not null references public.listings (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (user_id, listing_id)
+);
+
+create index if not exists favorites_user_id_idx on public.favorites (user_id, created_at);
+
+alter table public.favorites enable row level security;
+
+drop policy if exists "favorites_select_own" on public.favorites;
+create policy "favorites_select_own"
+  on public.favorites for select
+  to authenticated
+  using (user_id = auth.uid());
+
+drop policy if exists "favorites_insert_own" on public.favorites;
+create policy "favorites_insert_own"
+  on public.favorites for insert
+  to authenticated
+  with check (user_id = auth.uid());
+
+drop policy if exists "favorites_delete_own" on public.favorites;
+create policy "favorites_delete_own"
+  on public.favorites for delete
+  to authenticated
+  using (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
 -- offers: structured rent-price negotiation attached to a message thread.
 -- Each row is one offer/counter-offer in a back-and-forth; only one 'pending'
 -- offer can exist per thread at a time (enforced by the partial unique index

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ListingCard } from "@/components/listing-card";
 import { getCompanyDisplayName } from "@/lib/company-domains";
+import { getFavoritedIds } from "@/lib/favorites";
 
 export async function generateMetadata({
   params,
@@ -32,7 +33,7 @@ export default async function CompanyLandingPage({
   } = await supabase.auth.getUser();
 
   if (user) {
-    const [{ data: listings }, { data: myProfile }] = await Promise.all([
+    const [{ data: listings }, { data: myProfile }, favoritedIds] = await Promise.all([
       supabase
         .from("listings")
         .select("*, host:profiles!host_id!inner(email_domain)")
@@ -42,6 +43,7 @@ export default async function CompanyLandingPage({
         .order("created_at", { ascending: false })
         .limit(12),
       supabase.from("profiles").select("email_domain").eq("id", user.id).single(),
+      getFavoritedIds(supabase, user.id),
     ]);
 
     const isMyCompany = myProfile?.email_domain === domain;
@@ -85,7 +87,12 @@ export default async function CompanyLandingPage({
           {listings && listings.length > 0 ? (
             <div className="mt-8 flex flex-col gap-3">
               {listings.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} hostDomain={listing.host.email_domain} />
+                <ListingCard
+                  key={listing.id}
+                  listing={listing}
+                  hostDomain={listing.host.email_domain}
+                  isFavorited={favoritedIds.has(listing.id)}
+                />
               ))}
             </div>
           ) : (

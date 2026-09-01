@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { ListingCard } from "@/components/listing-card";
 import { getThreadReadInfo } from "@/lib/unread-messages";
+import { getFavoritedIds } from "@/lib/favorites";
 import { POPULAR_NEIGHBORHOODS_BY_BOROUGH } from "@/lib/nyc-neighborhoods";
 import { getCompanyDisplayName } from "@/lib/company-domains";
 import { NeighborhoodSelect } from "@/components/neighborhood-select";
@@ -86,27 +87,29 @@ export default async function Home() {
     .order("created_at", { ascending: false })
     .limit(4);
 
-  const [threadReadInfo, { count: pendingCount }, { data: networkListings }] = await Promise.all([
-    getThreadReadInfo(supabase, user.id),
-    supabase
-      .from("listings")
-      .select("id", { count: "exact", head: true })
-      .eq("host_id", user.id)
-      .eq("approved", false),
-    // Listings from other people at the same company/school — the actual
-    // differentiator, so it's worth surfacing before the generic feed.
-    profile?.email_domain
-      ? supabase
-          .from("listings")
-          .select("*, host:profiles!host_id!inner(email_domain)")
-          .eq("approved", true)
-          .eq("status", "active")
-          .eq("host.email_domain", profile.email_domain)
-          .neq("host_id", user.id)
-          .order("created_at", { ascending: false })
-          .limit(4)
-      : Promise.resolve({ data: null }),
-  ]);
+  const [threadReadInfo, { count: pendingCount }, { data: networkListings }, favoritedIds] =
+    await Promise.all([
+      getThreadReadInfo(supabase, user.id),
+      supabase
+        .from("listings")
+        .select("id", { count: "exact", head: true })
+        .eq("host_id", user.id)
+        .eq("approved", false),
+      // Listings from other people at the same company/school — the actual
+      // differentiator, so it's worth surfacing before the generic feed.
+      profile?.email_domain
+        ? supabase
+            .from("listings")
+            .select("*, host:profiles!host_id!inner(email_domain)")
+            .eq("approved", true)
+            .eq("status", "active")
+            .eq("host.email_domain", profile.email_domain)
+            .neq("host_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(4)
+        : Promise.resolve({ data: null }),
+      getFavoritedIds(supabase, user.id),
+    ]);
   const unreadCount = threadReadInfo.filter((t) => t.unread).length;
 
   return (
@@ -181,7 +184,12 @@ export default async function Home() {
           </p>
           <div className="flex flex-col gap-3">
             {networkListings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} hostDomain={listing.host.email_domain} />
+              <ListingCard
+                key={listing.id}
+                listing={listing}
+                hostDomain={listing.host.email_domain}
+                isFavorited={favoritedIds.has(listing.id)}
+              />
             ))}
           </div>
         </div>
@@ -228,7 +236,12 @@ export default async function Home() {
           </div>
           <div className="flex flex-col gap-3">
             {recentListings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} hostDomain={listing.host.email_domain} />
+              <ListingCard
+                key={listing.id}
+                listing={listing}
+                hostDomain={listing.host.email_domain}
+                isFavorited={favoritedIds.has(listing.id)}
+              />
             ))}
           </div>
         </div>

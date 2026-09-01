@@ -64,6 +64,13 @@ export type Offer = {
   created_at: string;
 };
 
+export type Favorite = {
+  id: string;
+  user_id: string;
+  listing_id: string;
+  created_at: string;
+};
+
 export type ReportReason =
   | "scam_or_fraud"
   | "inappropriate_content"
@@ -227,6 +234,27 @@ export type Database = {
           },
           {
             foreignKeyName: "offers_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      favorites: {
+        Row: Favorite;
+        Insert: Partial<Favorite> & { user_id: string; listing_id: string };
+        Update: Partial<Favorite>;
+        Relationships: [
+          {
+            foreignKeyName: "favorites_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "favorites_listing_id_fkey";
             columns: ["listing_id"];
             isOneToOne: false;
             referencedRelation: "listings";

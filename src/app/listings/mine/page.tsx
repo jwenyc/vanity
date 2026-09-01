@@ -42,7 +42,7 @@ export default async function MyListingsPage() {
         {listings && listings.length > 0 ? (
           <div className="flex flex-col gap-3">
             {listings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} />
+              <ListingCard key={listing.id} listing={listing} showFavorite={false} />
             ))}
           </div>
         ) : (

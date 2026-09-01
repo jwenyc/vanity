@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { ListingCard } from "@/components/listing-card";
+import { getFavoritedIds } from "@/lib/favorites";
 import { StarRating } from "@/components/star-rating";
 import { Avatar } from "@/components/avatar";
 import { ReportButton } from "@/components/report-button";
@@ -36,11 +37,10 @@ export default async function ProfilePage({
   // RLS already does the right thing here: everyone sees this host's
   // approved listings, and the host themselves also sees their own pending
   // ones — no extra filtering needed.
-  const { data: listings } = await supabase
-    .from("listings")
-    .select("*")
-    .eq("host_id", id)
-    .order("created_at", { ascending: false });
+  const [{ data: listings }, favoritedIds] = await Promise.all([
+    supabase.from("listings").select("*").eq("host_id", id).order("created_at", { ascending: false }),
+    getFavoritedIds(supabase, user.id),
+  ]);
 
   // RLS's double-blind rule means only fully-revealed reviews (both sides
   // submitted) ever show up here, since reviewer_id never equals the
@@ -101,7 +101,12 @@ export default async function ProfilePage({
         {listings && listings.length > 0 ? (
           <div className="flex flex-col gap-3">
             {listings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} />
+              <ListingCard
+                key={listing.id}
+                listing={listing}
+                isFavorited={favoritedIds.has(listing.id)}
+                showFavorite={!isOwnProfile}
+              />
             ))}
           </div>
         ) : (
