@@ -10,6 +10,7 @@ import { MessageList } from "./message-list";
 import { OfferPanel } from "./offer-panel";
 import { ReviewForm } from "./review-form";
 import { StarRating } from "@/components/star-rating";
+import { SafetyNotice } from "@/components/safety-notice";
 
 export const metadata: Metadata = {
   title: "Conversation — Vanity",
@@ -101,6 +102,7 @@ export default async function MessageThreadPage({
       />
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-3 overflow-y-auto px-6 py-6">
+        <SafetyNotice />
         <MessageList threadId={thread.id} currentUserId={user.id} initialMessages={messages ?? []} />
       </div>
 
