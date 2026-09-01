@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { NYC_NEIGHBORHOODS } from "@/lib/nyc-neighborhoods";
+import { DescriptionField } from "@/components/description-field";
 import type { Listing } from "@/lib/supabase/types";
 import { updateListing, type UpdateListingState } from "../actions";
 
@@ -16,7 +17,7 @@ export function EditListingForm({ listing }: { listing: Listing }) {
   const [state, formAction, pending] = useActionState(boundAction, initialState);
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form id="edit-listing-form" action={formAction} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <label htmlFor="neighborhood" className={labelClass}>
           Neighborhood
@@ -125,19 +126,7 @@ export function EditListingForm({ listing }: { listing: Listing }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="description" className={labelClass}>
-          Description
-        </label>
-        <textarea
-          id="description"
-          name="description"
-          required
-          rows={5}
-          defaultValue={listing.description}
-          className={inputClass}
-        />
-      </div>
+      <DescriptionField formId="edit-listing-form" defaultValue={listing.description} />
 
       {listing.photos.length > 0 && (
         <div className="flex flex-col gap-2">

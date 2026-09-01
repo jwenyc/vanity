@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { NYC_NEIGHBORHOODS } from "@/lib/nyc-neighborhoods";
+import { DescriptionField } from "@/components/description-field";
 import { createListing, type CreateListingState } from "./actions";
 
 const inputClass =
@@ -14,7 +15,7 @@ export function ListingForm() {
   const [state, formAction, pending] = useActionState(createListing, initialState);
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form id="listing-form" action={formAction} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <label htmlFor="neighborhood" className={labelClass}>
           Neighborhood
@@ -109,19 +110,7 @@ export function ListingForm() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="description" className={labelClass}>
-          Description
-        </label>
-        <textarea
-          id="description"
-          name="description"
-          required
-          rows={5}
-          placeholder="Tell renters about the place, the building, roommates if any, and what's included."
-          className={inputClass}
-        />
-      </div>
+      <DescriptionField formId="listing-form" />
 
       <div className="flex flex-col gap-2">
         <label htmlFor="photos" className={labelClass}>
