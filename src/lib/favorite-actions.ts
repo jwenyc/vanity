@@ -34,6 +34,10 @@ export async function toggleFavorite(listingId: string): Promise<ToggleFavoriteR
     .from("favorites")
     .insert({ user_id: user.id, listing_id: listingId });
 
+  if (error && error.code !== "23505") {
+    console.error("toggleFavorite insert failed:", error);
+  }
+
   revalidatePath("/saved");
   // A unique-violation here just means another tab/click already favorited
   // it — treat that as success too, since the end state is what we want.

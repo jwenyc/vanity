@@ -32,7 +32,7 @@ export function FavoriteButton({
     >
       <svg
         viewBox="0 0 24 24"
-        className={`h-4 w-4 ${favorited ? "fill-accent-600 stroke-accent-600" : "fill-none stroke-zinc-600 dark:stroke-zinc-300"}`}
+        className={`h-4 w-4 ${favorited ? "fill-red-500 stroke-red-500" : "fill-none stroke-zinc-600 dark:stroke-zinc-300"}`}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
