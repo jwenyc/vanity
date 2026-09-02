@@ -13,9 +13,56 @@ import { startThread } from "./actions";
 import { ListingStatusControl } from "./listing-status-control";
 import { DeleteListingButton } from "./delete-listing-button";
 
-export const metadata: Metadata = {
-  title: "Listing — Vanity",
-};
+// Dynamic per-listing metadata — without this, every shared listing link
+// unfurls (on Facebook, iMessage, Slack, ...) with the same generic site
+// title/description/image regardless of which listing it actually is.
+// Reuses the same Supabase client/RLS as the page itself, so a signed-out
+// visitor's preview here matches exactly what they'll actually see: only
+// approved, active listings resolve; anything else just falls back to the
+// generic title below.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: listing } = await supabase
+    .from("listings")
+    .select("neighborhood, price_monthly, bedrooms, bathrooms, start_date, end_date, photos")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!listing) {
+    return { title: "Listing — Vanity" };
+  }
+
+  const title = `${formatPrice(listing.price_monthly)} · ${formatBedBath(listing.bedrooms, listing.bathrooms)} in ${listing.neighborhood} — Vanity`;
+  const description = `${formatDateRange(listing.start_date, listing.end_date)} sublet in ${listing.neighborhood}, NYC. Verified via school or work email on Vanity.`;
+  const photo = listing.photos[0];
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      // Next.js replaces the whole openGraph object per route rather than
+      // merging keys with the root layout's — url/siteName/type have to be
+      // restated here or they silently disappear from the shared preview.
+      url: `https://vanitysublets.com/listings/${id}`,
+      siteName: "Vanity",
+      type: "website",
+      images: photo ? [{ url: photo, alt: title }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: photo ? [photo] : undefined,
+    },
+  };
+}
 
 export default async function ListingDetailPage({
   params,
