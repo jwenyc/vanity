@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { ListingStatusBadge } from "@/components/listing-status-badge";
 import { ReportButton } from "@/components/report-button";
 import { SafetyNotice } from "@/components/safety-notice";
+import { ShareListingButton } from "@/components/share-listing-button";
 import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
 import { startThread } from "./actions";
 import { ListingStatusControl } from "./listing-status-control";
@@ -46,14 +47,22 @@ export default async function ListingDetailPage({
   return (
     <main className="flex flex-1 flex-col px-6 py-8">
       <div className="mx-auto w-full max-w-md">
-        {isOwnListing && (
-          <Link
-            href="/listings/mine"
-            className="mb-4 inline-block text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-          >
-            ← Back to my listings
-          </Link>
-        )}
+        <div className="mb-4 flex items-center justify-between">
+          {isOwnListing ? (
+            <Link
+              href="/listings/mine"
+              className="text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            >
+              ← Back to my listings
+            </Link>
+          ) : (
+            <span />
+          )}
+          <ShareListingButton
+            url={`https://vanitysublets.com/listings/${listing.id}`}
+            title={`${listing.neighborhood} sublet on Vanity`}
+          />
+        </div>
 
         <div className="mb-4 grid grid-cols-2 gap-2">
           {listing.photos.length > 0 ? (
@@ -114,6 +123,21 @@ export default async function ListingDetailPage({
         <p className="mt-6 whitespace-pre-wrap text-base text-zinc-700 dark:text-zinc-300">
           {listing.description}
         </p>
+
+        {!user && (
+          <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl bg-white p-5 text-center shadow-card dark:bg-zinc-900">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Sign in with your school or work email to message the host, make an offer, and see
+              who&apos;s hosting.
+            </p>
+            <Link
+              href={`/login?next=${encodeURIComponent(`/listings/${listing.id}`)}`}
+              className="w-full rounded-xl bg-accent-600 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-700 sm:w-auto sm:px-8"
+            >
+              Sign in to Vanity
+            </Link>
+          </div>
+        )}
 
         {user && !isOwnListing && (
           <div className="mt-6 flex gap-3">

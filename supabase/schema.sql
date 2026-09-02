@@ -504,6 +504,21 @@ $$ language sql security definer set search_path = public stable;
 grant execute on function public.count_active_listings_for_domain(text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
+-- Public listing previews: lets a shared listing link show something to a
+-- signed-out visitor instead of just a login wall. Only approved, active
+-- listings — never pending/booked/expired ones. profiles stays
+-- authenticated-only (see profiles_select_authenticated above), so an
+-- anonymous viewer's host-profile join naturally comes back empty — no
+-- separate column-level restriction needed to keep host contact info out
+-- of the public preview.
+-- ---------------------------------------------------------------------------
+drop policy if exists "listings_select_anon_preview" on public.listings;
+create policy "listings_select_anon_preview"
+  on public.listings for select
+  to anon
+  using (approved = true and status = 'active');
+
+-- ---------------------------------------------------------------------------
 -- favorites: a renter bookmarking a listing to come back to later. Purely
 -- personal — nobody but the favoriter (not even the host) can see whose
 -- favorites list a listing is on.
