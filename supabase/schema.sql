@@ -519,6 +519,39 @@ create policy "listings_select_anon_preview"
   using (approved = true and status = 'active');
 
 -- ---------------------------------------------------------------------------
+-- listing_views: a lightweight "N people have viewed this" signal for
+-- hosts. One row per (listing, signed-in viewer) — repeat visits from the
+-- same person don't inflate the count, and the app skips recording a
+-- host's own views of their own listing. Anonymous (signed-out preview)
+-- visitors aren't tracked here at all — viewer_id requires a real profile.
+-- ---------------------------------------------------------------------------
+create table if not exists public.listing_views (
+  listing_id uuid not null references public.listings (id) on delete cascade,
+  viewer_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (listing_id, viewer_id)
+);
+
+create index if not exists listing_views_listing_id_idx on public.listing_views (listing_id);
+
+alter table public.listing_views enable row level security;
+
+drop policy if exists "listing_views_insert_own" on public.listing_views;
+create policy "listing_views_insert_own"
+  on public.listing_views for insert
+  to authenticated
+  with check (viewer_id = auth.uid());
+
+-- Counts aren't identity-revealing (nobody sees *who* viewed, just how
+-- many), so this stays simple: any signed-in user can read the count for
+-- any listing. The UI only actually shows it to the listing's own host.
+drop policy if exists "listing_views_select_authenticated" on public.listing_views;
+create policy "listing_views_select_authenticated"
+  on public.listing_views for select
+  to authenticated
+  using (true);
+
+-- ---------------------------------------------------------------------------
 -- favorites: a renter bookmarking a listing to come back to later. Purely
 -- personal — nobody but the favoriter (not even the host) can see whose
 -- favorites list a listing is on.

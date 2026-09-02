@@ -8,6 +8,7 @@ import { ListingStatusBadge } from "@/components/listing-status-badge";
 import { ReportButton } from "@/components/report-button";
 import { SafetyNotice } from "@/components/safety-notice";
 import { ShareListingButton } from "@/components/share-listing-button";
+import { getListingViewCount, recordListingView } from "@/lib/listing-views";
 import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
 import { startThread } from "./actions";
 import { ListingStatusControl } from "./listing-status-control";
@@ -91,6 +92,14 @@ export default async function ListingDetailPage({
 
   const isOwnListing = user?.id === listing.host_id;
 
+  if (user && !isOwnListing) {
+    // Fire and forget — recording a view shouldn't block rendering, and the
+    // (listing_id, viewer_id) primary key makes a repeat visit a no-op.
+    void recordListingView(supabase, listing.id, user.id);
+  }
+
+  const viewCount = isOwnListing ? await getListingViewCount(supabase, listing.id) : null;
+
   return (
     <main className="flex flex-1 flex-col px-6 py-8">
       <div className="mx-auto w-full max-w-md">
@@ -155,6 +164,25 @@ export default async function ListingDetailPage({
           {formatBedBath(listing.bedrooms, listing.bathrooms)} ·{" "}
           {formatDateRange(listing.start_date, listing.end_date)}
         </p>
+
+        {viewCount !== null && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-400">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-3.5 w-3.5 flex-none"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            {viewCount === 1 ? "1 person has viewed this" : `${viewCount} people have viewed this`}
+          </p>
+        )}
 
         {host?.email_domain && (
           <Link href={`/profile/${listing.host_id}`} className="mt-4 flex items-center gap-2">

@@ -71,6 +71,12 @@ export type Favorite = {
   created_at: string;
 };
 
+export type ListingView = {
+  listing_id: string;
+  viewer_id: string;
+  created_at: string;
+};
+
 export type ReportReason =
   | "scam_or_fraud"
   | "inappropriate_content"
@@ -237,6 +243,27 @@ export type Database = {
             columns: ["listing_id"];
             isOneToOne: false;
             referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      listing_views: {
+        Row: ListingView;
+        Insert: Partial<ListingView> & { listing_id: string; viewer_id: string };
+        Update: Partial<ListingView>;
+        Relationships: [
+          {
+            foreignKeyName: "listing_views_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "listing_views_viewer_id_fkey";
+            columns: ["viewer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
