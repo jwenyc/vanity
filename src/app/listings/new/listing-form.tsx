@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { NYC_NEIGHBORHOODS } from "@/lib/nyc-neighborhoods";
 import { DescriptionField } from "@/components/description-field";
+import { LANDLORD_AWARE_OPTIONS } from "@/lib/landlord-aware";
 import { createListing, type CreateListingState } from "./actions";
 
 const inputClass =
@@ -125,6 +126,41 @@ export function ListingForm() {
           className="w-full rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-500 file:mr-3 file:rounded-lg file:border-0 file:bg-accent-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400 dark:file:bg-white dark:file:text-zinc-900"
         />
       </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="landlord_aware" className={labelClass}>
+          Does your landlord or building know you&apos;re subletting?{" "}
+          <span className="font-normal text-zinc-400">(optional)</span>
+        </label>
+        <select
+          id="landlord_aware"
+          name="landlord_aware"
+          defaultValue="unspecified"
+          className={inputClass}
+        >
+          {LANDLORD_AWARE_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-zinc-400">
+          Shown to renters so they know what they&apos;re agreeing to.
+        </p>
+      </div>
+
+      <label className="flex items-start gap-3 rounded-xl bg-zinc-50 p-4 text-sm text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+        <input
+          type="checkbox"
+          name="confirm_sublet_rights"
+          required
+          className="mt-0.5 h-4 w-4 flex-none accent-accent-600"
+        />
+        <span>
+          I&apos;m responsible for making sure I&apos;m allowed to sublet this place (my lease, my
+          landlord, and my building&apos;s rules). Vanity doesn&apos;t check this for me.
+        </span>
+      </label>
 
       {state.status === "error" && (
         <p className="text-sm text-red-600 dark:text-red-400">{state.message}</p>

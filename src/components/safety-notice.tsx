@@ -20,7 +20,8 @@ export function SafetyNotice() {
       <p>
         Vanity never handles payments. Never send money before seeing the place in person or on a
         video call — be wary of anyone pressuring you, or asking for a wire transfer, gift cards,
-        or a deposit up front.
+        or a deposit up front. Vanity also doesn&apos;t check that hosts are allowed to sublet — ask
+        about their lease and building rules before you commit.
       </p>
     </div>
   );

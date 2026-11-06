@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/types";
+import type { Database, LandlordAware } from "@/lib/supabase/types";
 
 // Shared between the "post a sublet" and "edit listing" forms, which submit
 // the same shape of data.
@@ -13,6 +13,7 @@ export interface ListingFields {
   bedrooms: number;
   bathrooms: number;
   description: string;
+  landlord_aware: LandlordAware;
 }
 
 export function parseListingFields(
@@ -25,6 +26,10 @@ export function parseListingFields(
   const bedrooms = Number(formData.get("bedrooms"));
   const bathrooms = Number(formData.get("bathrooms"));
   const description = String(formData.get("description") ?? "").trim();
+  const landlordAwareRaw = String(formData.get("landlord_aware") ?? "");
+  const landlordAware: LandlordAware = (["yes", "no", "not_required"] as const).find(
+    (v) => v === landlordAwareRaw,
+  ) ?? "unspecified";
 
   if (!neighborhood) return { error: "Add a neighborhood." };
   if (!Number.isFinite(priceMonthly) || priceMonthly <= 0) {
@@ -51,6 +56,7 @@ export function parseListingFields(
       bedrooms,
       bathrooms,
       description,
+      landlord_aware: landlordAware,
     },
   };
 }

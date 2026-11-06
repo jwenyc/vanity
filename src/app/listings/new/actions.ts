@@ -27,6 +27,13 @@ export async function createListing(
     return { status: "error", message: parsed.error };
   }
 
+  if (formData.get("confirm_sublet_rights") !== "on") {
+    return {
+      status: "error",
+      message: "Please confirm you're responsible for being allowed to sublet this place.",
+    };
+  }
+
   const uploaded = await uploadListingPhotos(supabase, user.id, formData);
   if ("error" in uploaded) {
     return { status: "error", message: uploaded.error };
@@ -38,6 +45,7 @@ export async function createListing(
       host_id: user.id,
       ...parsed.fields,
       photos: uploaded.urls,
+      sublet_rights_confirmed_at: new Date().toISOString(),
     })
     .select("id")
     .single();

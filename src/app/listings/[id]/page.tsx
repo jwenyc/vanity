@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { ListingStatusBadge } from "@/components/listing-status-badge";
 import { ReportButton } from "@/components/report-button";
 import { SafetyNotice } from "@/components/safety-notice";
+import { LANDLORD_AWARE_BADGE } from "@/lib/landlord-aware";
 import { ShareListingButton } from "@/components/share-listing-button";
 import { getListingViewCount, recordListingView } from "@/lib/listing-views";
 import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
@@ -164,6 +165,12 @@ export default async function ListingDetailPage({
           {formatBedBath(listing.bedrooms, listing.bathrooms)} ·{" "}
           {formatDateRange(listing.start_date, listing.end_date)}
         </p>
+
+        {LANDLORD_AWARE_BADGE[listing.landlord_aware] && (
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+            {LANDLORD_AWARE_BADGE[listing.landlord_aware]}
+          </p>
+        )}
 
         {viewCount !== null && (
           <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-400">

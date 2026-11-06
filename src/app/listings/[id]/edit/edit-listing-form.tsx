@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { NYC_NEIGHBORHOODS } from "@/lib/nyc-neighborhoods";
 import { DescriptionField } from "@/components/description-field";
+import { LANDLORD_AWARE_OPTIONS } from "@/lib/landlord-aware";
 import type { Listing } from "@/lib/supabase/types";
 import { updateListing, type UpdateListingState } from "../actions";
 
@@ -165,6 +166,28 @@ export function EditListingForm({ listing }: { listing: Listing }) {
           multiple
           className="w-full rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-500 file:mr-3 file:rounded-lg file:border-0 file:bg-accent-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400 dark:file:bg-white dark:file:text-zinc-900"
         />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="landlord_aware" className={labelClass}>
+          Does your landlord or building know you&apos;re subletting?{" "}
+          <span className="font-normal text-zinc-400">(optional)</span>
+        </label>
+        <select
+          id="landlord_aware"
+          name="landlord_aware"
+          defaultValue={listing.landlord_aware}
+          className={inputClass}
+        >
+          {LANDLORD_AWARE_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-zinc-400">
+          Shown to renters so they know what they&apos;re agreeing to.
+        </p>
       </div>
 
       {state.status === "error" && (

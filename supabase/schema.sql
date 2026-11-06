@@ -856,3 +856,16 @@ create policy "offers_insert_participant"
     )
     and not public.is_suspended()
   );
+
+-- ---------------------------------------------------------------------------
+-- Sublet permission disclosure
+-- Hosts own the risk of whether they're allowed to sublet; this records that
+-- they confirmed it when posting, and lets them optionally tell renters
+-- whether their landlord/building is aware.
+-- ---------------------------------------------------------------------------
+alter table public.listings
+  add column if not exists landlord_aware text not null default 'unspecified'
+    check (landlord_aware in ('unspecified', 'yes', 'no', 'not_required'));
+
+alter table public.listings
+  add column if not exists sublet_rights_confirmed_at timestamptz;

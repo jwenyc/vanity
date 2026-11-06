@@ -4,6 +4,10 @@
 
 export type ListingStatus = "active" | "booked" | "expired";
 
+// Whether the host says their landlord/building knows about the sublet.
+// "unspecified" = listings created before this field existed (shown as nothing).
+export type LandlordAware = "unspecified" | "yes" | "no" | "not_required";
+
 export type Profile = {
   id: string;
   email: string;
@@ -28,6 +32,8 @@ export type Listing = {
   photos: string[];
   status: ListingStatus;
   approved: boolean;
+  landlord_aware: LandlordAware;
+  sublet_rights_confirmed_at: string | null;
   created_at: string;
   updated_at: string;
 };
