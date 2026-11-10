@@ -124,10 +124,16 @@ export default async function Home() {
           </div>
         )}
         <Link
-          href="/listings"
+          href="/discover"
           className="mt-8 w-full max-w-xs rounded-xl bg-accent-600 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-700"
         >
-          Browse sublets
+          Discover sublets
+        </Link>
+        <Link
+          href="/listings"
+          className="mt-3 w-full max-w-xs rounded-xl border border-zinc-300 px-4 py-3 text-base font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+        >
+          Browse with filters
         </Link>
         <div className="mt-4 flex gap-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
           <Link href="/listings/new" className="hover:text-zinc-900 dark:hover:text-zinc-50">

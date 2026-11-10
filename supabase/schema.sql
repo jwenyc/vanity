@@ -869,3 +869,41 @@ alter table public.listings
 
 alter table public.listings
   add column if not exists sublet_rights_confirmed_at timestamptz;
+
+-- ---------------------------------------------------------------------------
+-- listing_passes: a renter tapping the X on a listing in the Discover feed.
+-- Remembered so a passed listing does not keep coming back. Purely personal,
+-- same privacy model as favorites: nobody but the person who passed (not even
+-- the host) can see it. "Start over" in Discover deletes a user's own rows.
+-- ---------------------------------------------------------------------------
+create table if not exists public.listing_passes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  listing_id uuid not null references public.listings (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (user_id, listing_id)
+);
+
+create index if not exists listing_passes_user_id_idx on public.listing_passes (user_id);
+
+alter table public.listing_passes enable row level security;
+
+drop policy if exists "listing_passes_select_own" on public.listing_passes;
+create policy "listing_passes_select_own"
+  on public.listing_passes for select
+  to authenticated
+  using (user_id = auth.uid());
+
+drop policy if exists "listing_passes_insert_own" on public.listing_passes;
+create policy "listing_passes_insert_own"
+  on public.listing_passes for insert
+  to authenticated
+  with check (user_id = auth.uid());
+
+drop policy if exists "listing_passes_delete_own" on public.listing_passes;
+create policy "listing_passes_delete_own"
+  on public.listing_passes for delete
+  to authenticated
+  using (user_id = auth.uid());
+
+notify pgrst, 'reload schema';

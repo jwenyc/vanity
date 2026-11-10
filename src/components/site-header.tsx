@@ -44,6 +44,12 @@ export async function SiteHeader() {
           )}
           <MobileNav hasIndicator={unread}>
             <Link
+              href="/discover"
+              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            >
+              Discover
+            </Link>
+            <Link
               href="/listings"
               className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
             >

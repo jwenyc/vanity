@@ -77,6 +77,13 @@ export type Favorite = {
   created_at: string;
 };
 
+export type ListingPass = {
+  id: string;
+  user_id: string;
+  listing_id: string;
+  created_at: string;
+};
+
 export type ListingView = {
   listing_id: string;
   viewer_id: string;
@@ -288,6 +295,27 @@ export type Database = {
           },
           {
             foreignKeyName: "favorites_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      listing_passes: {
+        Row: ListingPass;
+        Insert: Partial<ListingPass> & { user_id: string; listing_id: string };
+        Update: Partial<ListingPass>;
+        Relationships: [
+          {
+            foreignKeyName: "listing_passes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "listing_passes_listing_id_fkey";
             columns: ["listing_id"];
             isOneToOne: false;
             referencedRelation: "listings";
