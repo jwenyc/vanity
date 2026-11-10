@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { notifyListingApproved } from "@/lib/notifications";
 
 // Server Actions are callable directly regardless of what the page shows,
 // so this re-checks admin status itself rather than trusting the caller
@@ -16,7 +17,19 @@ export async function setListingApproved(listingId: string, approved: boolean) {
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (!isAdmin) return;
 
+  const { data: before } = await supabase
+    .from("listings")
+    .select("approved")
+    .eq("id", listingId)
+    .single();
+
   await supabase.from("listings").update({ approved }).eq("id", listingId);
+
+  // Only email on a genuine not-approved -> approved change, so toggling
+  // Unapprove/Approve repeatedly never spams the host.
+  if (approved && before && !before.approved) {
+    await notifyListingApproved(supabase, listingId);
+  }
 
   revalidatePath("/admin");
   revalidatePath("/listings");

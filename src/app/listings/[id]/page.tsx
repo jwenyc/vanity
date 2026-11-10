@@ -258,7 +258,7 @@ export default async function ListingDetailPage({
 
         {isOwnListing && !listing.approved && (
           <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
-            This listing is waiting on manual review before it shows up in search.
+            This listing is waiting on manual review before it shows up in search. Until it’s approved, the link won’t work for friends. We’ll email you as soon as it’s live.
           </p>
         )}
 

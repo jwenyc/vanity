@@ -108,3 +108,55 @@ export async function notifyOfferEvent(
     ctaPath: `/messages/${threadId}`,
   });
 }
+
+// Where "a new listing needs review" alerts go. Overridable via env so it
+// can move off a personal inbox later without a code change.
+const ADMIN_NOTIFY_EMAIL = process.env.ADMIN_NOTIFY_EMAIL ?? "jerrywen2003@gmail.com";
+
+// Called after a host posts a listing: tells the admin there is something
+// waiting in /admin, since hosts can't share or get seen until it is approved.
+export async function notifyNewListingForReview(
+  supabase: SupabaseClient<Database>,
+  listingId: string,
+) {
+  const { data: listing } = await supabase
+    .from("listings")
+    .select("neighborhood, price_monthly")
+    .eq("id", listingId)
+    .single();
+
+  if (!listing) return;
+
+  await sendNotificationEmail({
+    to: ADMIN_NOTIFY_EMAIL,
+    subject: `New listing to review: ${listing.neighborhood}`,
+    heading: "A new listing is waiting for review",
+    body: `A ${listing.neighborhood} listing at ${priceFormatter.format(listing.price_monthly)}/mo was just posted.`,
+    ctaLabel: "Review listings",
+    ctaPath: "/admin",
+  });
+}
+
+// Called when an admin approves a listing: tells the host it is live, and
+// that its link now works for friends.
+export async function notifyListingApproved(
+  supabase: SupabaseClient<Database>,
+  listingId: string,
+) {
+  const { data: listing } = await supabase
+    .from("listings")
+    .select("neighborhood, host:profiles!host_id(email)")
+    .eq("id", listingId)
+    .single();
+
+  if (!listing?.host?.email) return;
+
+  await sendNotificationEmail({
+    to: listing.host.email,
+    subject: `Your ${listing.neighborhood} listing is live`,
+    heading: "Your listing was approved",
+    body: `Your ${listing.neighborhood} listing is now live on Vanity. Its link works for anyone you share it with, so go ahead and send it to friends.`,
+    ctaLabel: "View your listing",
+    ctaPath: `/listings/${listingId}`,
+  });
+}

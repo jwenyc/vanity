@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { parseListingFields, uploadListingPhotos } from "@/lib/listing-form-helpers";
+import { notifyNewListingForReview } from "@/lib/notifications";
 
 export interface CreateListingState {
   status: "idle" | "error";
@@ -53,6 +54,11 @@ export async function createListing(
   if (error || !listing) {
     return { status: "error", message: error?.message ?? "Couldn't create the listing." };
   }
+
+  // Awaited (not fire-and-forget) because redirect() ends the request
+  // immediately and a pending email could be cut off. The send helper never
+  // throws, so this can't block the listing from being created.
+  await notifyNewListingForReview(supabase, listing.id);
 
   redirect(`/listings/${listing.id}`);
 }
