@@ -34,10 +34,10 @@ export function ListingCard({
                 className="absolute inset-0 h-full w-full opacity-30"
                 aria-hidden="true"
               >
-                <rect x="40" y="30" width="70" height="130" fill="#fdfaf7" />
-                <rect x="130" y="58" width="55" height="102" fill="#fdfaf7" />
-                <rect x="205" y="12" width="80" height="148" fill="#fdfaf7" />
-                <rect x="305" y="70" width="60" height="90" fill="#fdfaf7" />
+                <rect x="40" y="30" width="70" height="130" fill="#fff8f3" />
+                <rect x="130" y="58" width="55" height="102" fill="#fff8f3" />
+                <rect x="205" y="12" width="80" height="148" fill="#fff8f3" />
+                <rect x="305" y="70" width="60" height="90" fill="#fff8f3" />
               </svg>
             </div>
           )}

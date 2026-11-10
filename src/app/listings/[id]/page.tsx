@@ -139,10 +139,10 @@ export default async function ListingDetailPage({
                 className="absolute inset-0 h-full w-full opacity-30"
                 aria-hidden="true"
               >
-                <rect x="40" y="40" width="70" height="160" fill="#fdfaf7" />
-                <rect x="130" y="72" width="55" height="128" fill="#fdfaf7" />
-                <rect x="205" y="16" width="80" height="184" fill="#fdfaf7" />
-                <rect x="305" y="88" width="60" height="112" fill="#fdfaf7" />
+                <rect x="40" y="40" width="70" height="160" fill="#fff8f3" />
+                <rect x="130" y="72" width="55" height="128" fill="#fff8f3" />
+                <rect x="205" y="16" width="80" height="184" fill="#fff8f3" />
+                <rect x="305" y="88" width="60" height="112" fill="#fff8f3" />
               </svg>
               <span className="absolute inset-0 flex items-center justify-center text-sm font-medium text-white/90">
                 No photos yet

@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fdfaf7;
+  --background: #fff8f3;
   --foreground: #2b211c;
+  /* Primary button color: a deep warm brown on the cream background. */
+  --accent-600: #33241d;
+  --accent-700: #221610;
 }
 
 @theme inline {
@@ -38,22 +41,26 @@
 
   /* Brand accent — a navy blue, used for primary actions, links, and
      highlights. */
-  --color-accent-50: #eef1f5;
-  --color-accent-100: #dce3ec;
-  --color-accent-200: #b8c7d9;
-  --color-accent-300: #8fa4bf;
-  --color-accent-400: #5d7a9c;
-  --color-accent-500: #3c5a7c;
-  --color-accent-600: #28405e;
-  --color-accent-700: #1e324a;
-  --color-accent-800: #172638;
-  --color-accent-900: #101a26;
+  --color-accent-50: #f7f1ec;
+  --color-accent-100: #ede3dc;
+  --color-accent-200: #d9c8bc;
+  --color-accent-300: #bda595;
+  --color-accent-400: #957a68;
+  --color-accent-500: #6e5546;
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
+  --color-accent-800: #1a110d;
+  --color-accent-900: #100a07;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #1a1512;
     --foreground: #f2ece5;
+    /* A near-black button would vanish on the dark page, so dark mode
+       uses a lighter warm tan that still holds white text. */
+    --accent-600: #8a6a55;
+    --accent-700: #a07c65;
     /* A dark card shadow barely reads against an already-dark page, so
        dark mode leans on a soft light glow instead — paired with cards
        using a lighter surface than the page background (see components). */

@@ -45,7 +45,7 @@ export async function sendNotificationEmail(params: {
         <div style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; color: #2b211c;">
           <h1 style="font-size: 18px; margin: 0 0 12px;">${params.heading}</h1>
           <p style="font-size: 14px; line-height: 1.5; margin: 0 0 20px;">${params.body}</p>
-          <a href="${ctaUrl}" style="display: inline-block; background: #28405e; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 10px;">${params.ctaLabel}</a>
+          <a href="${ctaUrl}" style="display: inline-block; background: #33241d; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 10px;">${params.ctaLabel}</a>
           <p style="font-size: 12px; color: #78716c; margin-top: 28px;">Vanity — sublets for interns and new grads in NYC.</p>
         </div>
       `,
