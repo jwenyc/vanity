@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
+import { LocalDateTime } from "@/components/local-time";
 import { ListingStatusBadge } from "@/components/listing-status-badge";
 import type { ReportReason } from "@/lib/supabase/types";
-import { resolveReport, setListingApproved, setUserSuspended } from "./actions";
+import { resolveReport, setUserSuspended } from "./actions";
+import { ApprovalButton } from "./approval-button";
 
 const REASON_LABELS: Record<ReportReason, string> = {
   scam_or_fraud: "Scam or fraud",
@@ -81,7 +83,7 @@ export default async function AdminPage() {
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-900">
                 {reports?.map((report) => (
                   <tr key={report.id}>
-                    <td className={tdClass}>{formatDateTime(report.created_at)}</td>
+                    <td className={tdClass}><LocalDateTime iso={report.created_at} /></td>
                     <td className={tdClass}>{REASON_LABELS[report.reason]}</td>
                     <td className={tdClass}>
                       {report.listing ? (
@@ -101,16 +103,11 @@ export default async function AdminPage() {
                     <td className={tdClass}>
                       <div className="flex flex-wrap gap-2">
                         {report.listing && (
-                          <form
-                            action={setListingApproved.bind(null, report.listing.id, !report.listing.approved)}
-                          >
-                            <button
-                              type="submit"
-                              className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                            >
-                              {report.listing.approved ? "Unapprove listing" : "Approve listing"}
-                            </button>
-                          </form>
+                          <ApprovalButton
+                            listingId={report.listing.id}
+                            approved={report.listing.approved}
+                            label={report.listing.approved ? "Unapprove listing" : "Approve listing"}
+                          />
                         )}
                         {report.reported_user && (
                           <form
@@ -172,8 +169,17 @@ export default async function AdminPage() {
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-900">
                 {listings?.map((listing) => (
                   <tr key={listing.id}>
-                    <td className={tdClass}>{formatDateTime(listing.created_at)}</td>
-                    <td className={tdClass}>{listing.neighborhood}</td>
+                    <td className={tdClass}><LocalDateTime iso={listing.created_at} /></td>
+                    <td className={tdClass}>
+                      <Link
+                        href={`/listings/${listing.id}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="font-medium underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+                      >
+                        {listing.neighborhood}
+                      </Link>
+                    </td>
                     <td className={tdClass}>{formatPrice(listing.price_monthly)}</td>
                     <td className={tdClass}>
                       <div>{listing.host.email}</div>
@@ -184,14 +190,7 @@ export default async function AdminPage() {
                     </td>
                     <td className={tdClass}>{listing.approved ? "Yes" : "No"}</td>
                     <td className={tdClass}>
-                      <form action={setListingApproved.bind(null, listing.id, !listing.approved)}>
-                        <button
-                          type="submit"
-                          className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                        >
-                          {listing.approved ? "Unapprove" : "Approve"}
-                        </button>
-                      </form>
+                      <ApprovalButton listingId={listing.id} approved={listing.approved} />
                     </td>
                   </tr>
                 ))}
@@ -226,7 +225,7 @@ export default async function AdminPage() {
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-900">
                 {users?.map((profile) => (
                   <tr key={profile.id}>
-                    <td className={tdClass}>{formatDateTime(profile.created_at)}</td>
+                    <td className={tdClass}><LocalDateTime iso={profile.created_at} /></td>
                     <td className={tdClass}>{profile.email}</td>
                     <td className={tdClass}>{profile.email_domain}</td>
                     <td className={tdClass}>{profile.display_name ?? "—"}</td>

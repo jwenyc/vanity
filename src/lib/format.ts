@@ -39,8 +39,25 @@ const timeFormatter = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
-export function formatDateTime(isoTimestamp: string): string {
-  return timeFormatter.format(new Date(isoTimestamp));
+// With no timeZone this uses whatever zone the code is running in — which on
+// the server is UTC, not the viewer's. For anything shown to a person use the
+// <LocalDateTime> component instead, which renders in the viewer's own zone.
+const zonedFormatters = new Map<string, Intl.DateTimeFormat>();
+
+export function formatDateTime(isoTimestamp: string, timeZone?: string): string {
+  if (!timeZone) return timeFormatter.format(new Date(isoTimestamp));
+  let formatter = zonedFormatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone,
+    });
+    zonedFormatters.set(timeZone, formatter);
+  }
+  return formatter.format(new Date(isoTimestamp));
 }
 
 export function formatBedBath(bedrooms: number, bathrooms: number): string {

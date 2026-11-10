@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Message } from "@/lib/supabase/types";
-import { formatDateTime } from "@/lib/format";
+import { LocalDateTime } from "@/components/local-time";
 
 export function MessageList({
   threadId,
@@ -106,7 +106,7 @@ export function MessageList({
             >
               {message.body}
             </div>
-            <span className="text-xs text-zinc-400">{formatDateTime(message.created_at)}</span>
+            <span className="text-xs text-zinc-400"><LocalDateTime iso={message.created_at} /></span>
           </div>
         );
       })}

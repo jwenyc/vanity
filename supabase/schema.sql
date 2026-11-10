@@ -907,3 +907,19 @@ create policy "listing_passes_delete_own"
   using (user_id = auth.uid());
 
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------------
+-- Let an admin edit any listing. The only UPDATE rule on listings used to be
+-- "the host can edit their own", so an admin's Approve click on someone else's
+-- listing matched zero rows and silently did nothing. The guard trigger
+-- (guard_listing_approval) already lets an admin change `approved`; this is
+-- the row-level permission that lets the update reach the row at all.
+-- ---------------------------------------------------------------------------
+drop policy if exists "listings_update_admin" on public.listings;
+create policy "listings_update_admin"
+  on public.listings for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+notify pgrst, 'reload schema';

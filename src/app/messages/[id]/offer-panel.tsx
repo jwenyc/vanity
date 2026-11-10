@@ -3,7 +3,8 @@
 import { useActionState, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Offer } from "@/lib/supabase/types";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
+import { LocalDateTime } from "@/components/local-time";
 import { counterOffer, makeOffer, respondToOffer, type OfferFormState } from "./offer-actions";
 
 const initialState: OfferFormState = { status: "idle" };
@@ -165,7 +166,7 @@ function PendingOfferCard({
         {isMine ? "You" : otherRoleLabel} offered <span className="font-semibold">{formatPrice(offer.amount)}</span>
       </p>
       {offer.note && <p className="text-sm text-zinc-500 dark:text-zinc-400">{offer.note}</p>}
-      <p className="text-xs text-zinc-400">{formatDateTime(offer.created_at)}</p>
+      <p className="text-xs text-zinc-400"><LocalDateTime iso={offer.created_at} /></p>
 
       {isMine ? (
         <p className="text-xs text-zinc-400">Waiting for {otherRoleLabel.toLowerCase()} to respond…</p>
