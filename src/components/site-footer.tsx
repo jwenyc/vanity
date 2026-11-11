@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteFooter() {
   return (
@@ -18,6 +19,7 @@ export function SiteFooter() {
             Contact
           </a>
         </div>
+        <ThemeToggle />
         <span>&copy; {new Date().getFullYear()} Vanity</span>
       </div>
     </footer>
