@@ -7,7 +7,9 @@ import { getThreadReadInfo } from "@/lib/unread-messages";
 import { getFavoritedIds } from "@/lib/favorites";
 import { POPULAR_NEIGHBORHOODS_BY_BOROUGH } from "@/lib/nyc-neighborhoods";
 import { getCompanyDisplayName } from "@/lib/company-domains";
-import { NeighborhoodSelect } from "@/components/neighborhood-select";
+import { NeighborhoodBrowser } from "@/components/neighborhood-browser";
+import { CopyLinkCard } from "@/components/copy-link-card";
+import { SITE_URL } from "@/lib/site";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -200,29 +202,18 @@ export default async function Home() {
       )}
 
       {profile?.email_domain && (
-        <div className="mx-auto mt-10 w-full max-w-md rounded-2xl border border-dashed border-zinc-300 p-4 text-center dark:border-zinc-700">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Know other interns at {getCompanyDisplayName(profile.email_domain)}? Share your
-            company&apos;s page with them:
-          </p>
-          <Link
-            href={`/companies/${profile.email_domain}`}
-            className="mt-2 inline-block text-sm font-medium text-zinc-900 underline dark:text-zinc-50"
-          >
-            vanitysublets.com/companies/{profile.email_domain}
-          </Link>
-        </div>
+        <CopyLinkCard
+          heading={`Know other interns at ${getCompanyDisplayName(profile.email_domain)}?`}
+          displayUrl={`vanitysublets.com/companies/${profile.email_domain}`}
+          url={`${SITE_URL}/companies/${profile.email_domain}`}
+        />
       )}
 
       <div className="mx-auto mt-10 w-full max-w-md">
         <h2 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
           Browse by neighborhood
         </h2>
-        <div className="flex flex-col gap-3">
-          {Object.entries(POPULAR_NEIGHBORHOODS_BY_BOROUGH).map(([borough, neighborhoods]) => (
-            <NeighborhoodSelect key={borough} borough={borough} neighborhoods={neighborhoods} />
-          ))}
-        </div>
+        <NeighborhoodBrowser boroughs={POPULAR_NEIGHBORHOODS_BY_BOROUGH} />
       </div>
 
       {recentListings && recentListings.length > 0 && (
