@@ -5,6 +5,7 @@ import { ListingStatusBadge } from "./listing-status-badge";
 import { VerifiedBadge } from "./verified-badge";
 import { FavoriteButton } from "./favorite-button";
 import { AmenityTags } from "./amenity-display";
+import { PhotoCarousel } from "./photo-carousel";
 
 export function ListingCard({
   listing,
@@ -19,37 +20,20 @@ export function ListingCard({
    * looking at their own listings. */
   showFavorite?: boolean;
 }) {
-  const photo = listing.photos[0];
+  const href = `/listings/${listing.id}`;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-white shadow-card transition-transform hover:-translate-y-0.5 dark:bg-zinc-900">
-      <Link href={`/listings/${listing.id}`} className="block">
-        <div className="relative h-40 w-full">
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element -- external Supabase Storage URLs
-            <img src={photo} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-accent-600 via-accent-500 to-accent-300">
-              <svg
-                viewBox="0 0 400 160"
-                className="absolute inset-0 h-full w-full opacity-30"
-                aria-hidden="true"
-              >
-                <rect x="40" y="30" width="70" height="130" fill="#fff8f3" />
-                <rect x="130" y="58" width="55" height="102" fill="#fff8f3" />
-                <rect x="205" y="12" width="80" height="148" fill="#fff8f3" />
-                <rect x="305" y="70" width="60" height="90" fill="#fff8f3" />
-              </svg>
-            </div>
-          )}
-          <span className="absolute left-3 top-3">
-            <ListingStatusBadge approved={listing.approved} status={listing.status} onPhoto />
-          </span>
-          <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-accent-800 dark:bg-zinc-950/90 dark:text-accent-100">
-            {formatPrice(listing.price_monthly)}
-          </span>
-        </div>
+    <div className="group relative overflow-hidden rounded-2xl bg-white shadow-card transition-transform hover:-translate-y-0.5 dark:bg-zinc-900">
+      <PhotoCarousel photos={listing.photos} href={href} alt={listing.neighborhood}>
+        <span className="pointer-events-none absolute left-3 top-3">
+          <ListingStatusBadge approved={listing.approved} status={listing.status} onPhoto />
+        </span>
+        <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-accent-800 dark:bg-zinc-950/90 dark:text-accent-100">
+          {formatPrice(listing.price_monthly)}
+        </span>
+      </PhotoCarousel>
 
+      <Link href={href} className="block">
         <div className="flex flex-col gap-2.5 p-4">
           <span className="truncate font-serif text-lg font-medium text-zinc-900 dark:text-zinc-50">
             {listing.neighborhood}
