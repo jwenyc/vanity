@@ -183,7 +183,7 @@ export default async function AdminPage() {
                     <td className={tdClass}>{formatPrice(listing.price_monthly)}</td>
                     <td className={tdClass}>
                       <div>{listing.host.email}</div>
-                      <div className="text-xs text-zinc-400">{listing.host.email_domain}</div>
+                      <div className="text-xs text-zinc-500 dark:text-zinc-400">{listing.host.email_domain}</div>
                     </td>
                     <td className={tdClass}>
                       <ListingStatusBadge approved={listing.approved} status={listing.status} />

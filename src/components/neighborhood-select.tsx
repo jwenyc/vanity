@@ -17,7 +17,7 @@ export function NeighborhoodSelect({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium text-zinc-400">{borough}</span>
+      <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{borough}</span>
       <select
         defaultValue=""
         onChange={(e) => {

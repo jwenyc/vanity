@@ -174,7 +174,7 @@ export default async function ListingDetailPage({
         )}
 
         {viewCount !== null && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-400">
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
             <svg
               viewBox="0 0 24 24"
               className="h-3.5 w-3.5 flex-none"

@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { parseListingFields, uploadListingPhotos } from "@/lib/listing-form-helpers";
+import { parseListingFields } from "@/lib/listing-form-helpers";
+import { parsePhotoUrls } from "@/lib/listing-photos";
 import { notifyNewListingForReview } from "@/lib/notifications";
 
 export interface CreateListingState {
@@ -35,9 +36,11 @@ export async function createListing(
     };
   }
 
-  const uploaded = await uploadListingPhotos(supabase, user.id, formData);
-  if ("error" in uploaded) {
-    return { status: "error", message: uploaded.error };
+  // Photos are uploaded by the browser as they are picked; the form sends the
+  // finished URLs in display order.
+  const photos = parsePhotoUrls(formData, user.id);
+  if ("error" in photos) {
+    return { status: "error", message: photos.error };
   }
 
   const { data: listing, error } = await supabase
@@ -45,7 +48,7 @@ export async function createListing(
     .insert({
       host_id: user.id,
       ...parsed.fields,
-      photos: uploaded.urls,
+      photos: photos.urls,
       sublet_rights_confirmed_at: new Date().toISOString(),
     })
     .select("id")

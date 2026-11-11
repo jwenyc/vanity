@@ -88,7 +88,7 @@ export function MessageList({
   }, [allMessages.length]);
 
   if (allMessages.length === 0) {
-    return <p className="mt-8 text-center text-sm text-zinc-400">Say hello — no messages yet.</p>;
+    return <p className="mt-8 text-center text-sm text-zinc-500 dark:text-zinc-400">Say hello — no messages yet.</p>;
   }
 
   return (
@@ -106,7 +106,7 @@ export function MessageList({
             >
               {message.body}
             </div>
-            <span className="text-xs text-zinc-400"><LocalDateTime iso={message.created_at} /></span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400"><LocalDateTime iso={message.created_at} /></span>
           </div>
         );
       })}

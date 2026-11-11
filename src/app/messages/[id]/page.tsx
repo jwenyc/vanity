@@ -87,7 +87,7 @@ export default async function MessageThreadPage({
             </p>
           </div>
           <Link href={`/profile/${iAmRenter ? thread.host_id : thread.renter_id}`} className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400">{otherRole}</span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">{otherRole}</span>
             <Avatar avatarUrl={other.avatar_url} fallbackText={other.display_name || otherDomain} size="sm" />
             <VerifiedBadge domain={otherDomain} />
           </Link>
@@ -111,7 +111,7 @@ export default async function MessageThreadPage({
           {myReview ? (
             <div className="flex flex-col gap-3">
               <div className="rounded-2xl bg-white p-4 shadow-card dark:bg-zinc-900">
-                <p className="mb-1 text-xs font-medium text-zinc-400">Your review</p>
+                <p className="mb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">Your review</p>
                 <StarRating rating={myReview.rating} />
                 {myReview.body && (
                   <p className="mt-1.5 text-sm text-zinc-700 dark:text-zinc-300">{myReview.body}</p>
@@ -119,7 +119,7 @@ export default async function MessageThreadPage({
               </div>
               {otherReview ? (
                 <div className="rounded-2xl bg-white p-4 shadow-card dark:bg-zinc-900">
-                  <p className="mb-1 text-xs font-medium text-zinc-400">
+                  <p className="mb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                     {otherRole}&apos;s review
                   </p>
                   <StarRating rating={otherReview.rating} />
@@ -130,7 +130,7 @@ export default async function MessageThreadPage({
                   )}
                 </div>
               ) : (
-                <p className="text-center text-xs text-zinc-400">
+                <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
                   Waiting for the {otherRole.toLowerCase()} to leave a review too — both show up
                   once each of you has submitted one.
                 </p>

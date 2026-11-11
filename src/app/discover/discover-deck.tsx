@@ -325,7 +325,7 @@ export function DiscoverDeck({ listings }: { listings: DiscoverListing[] }) {
         </button>
       </div>
 
-      <p className="mt-3 text-center text-xs text-zinc-400">
+      <p className="mt-3 text-center text-xs text-zinc-500 dark:text-zinc-400">
         {index + 1} of {listings.length} · swipe or use the buttons
       </p>
     </div>

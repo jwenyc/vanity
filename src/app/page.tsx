@@ -183,7 +183,7 @@ export default async function Home() {
               View all →
             </Link>
           </div>
-          <p className="mb-3 text-xs text-zinc-400">
+          <p className="mb-3 text-xs text-zinc-500 dark:text-zinc-400">
             Other people at {profile?.email_domain} subletting on Vanity.
           </p>
           <div className="flex flex-col gap-3">

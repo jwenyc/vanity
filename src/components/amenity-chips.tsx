@@ -17,7 +17,7 @@ export function AmenityChips({
     <div className="flex flex-col gap-3">
       {AMENITY_GROUPS.map((group) => (
         <div key={group.label} className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-zinc-400">{group.label}</span>
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{group.label}</span>
           <div className="flex flex-wrap gap-1.5">
             {group.items.map((item) => (
               <label key={item.key} className="cursor-pointer">

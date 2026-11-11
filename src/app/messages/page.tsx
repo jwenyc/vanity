@@ -77,7 +77,7 @@ export default async function MessagesInboxPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-zinc-400">{otherRole}</span>
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400">{otherRole}</span>
                       <VerifiedBadge domain={otherDomain} />
                     </div>
                   </div>

@@ -55,11 +55,11 @@ export function LoginForm({ next }: { next: string }) {
         {pending ? "Sending link…" : "Send me a sign-in link"}
       </button>
 
-      <p className="text-center text-xs text-zinc-400">
+      <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
         No password. We&apos;ll email you a one-time link, and the domain on
         your email (e.g. &quot;company.com&quot;) becomes your verified badge.
       </p>
-      <p className="text-center text-xs text-zinc-400">
+      <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
         By continuing, you agree to our{" "}
         <Link href="/terms" className="underline hover:text-zinc-600 dark:hover:text-zinc-300">
           Terms

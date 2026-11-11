@@ -78,7 +78,7 @@ export function OfferPanel({
   return (
     <div className="mx-auto w-full max-w-md px-6 pt-6">
       <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-card dark:bg-zinc-900">
-        <p className="text-xs font-medium text-zinc-400">Rent offer</p>
+        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Rent offer</p>
 
         {accepted && (
           <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
@@ -98,7 +98,7 @@ export function OfferPanel({
         {!accepted && !pending && listingActive && <OfferForm threadId={threadId} />}
 
         {!accepted && !pending && !listingActive && (
-          <p className="text-sm text-zinc-400">This listing isn&apos;t accepting offers right now.</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">This listing isn&apos;t accepting offers right now.</p>
         )}
 
         <OfferHistory offers={offers} excludeId={pending?.id ?? accepted?.id} currentUserRole={currentUserRole} />
@@ -166,10 +166,10 @@ function PendingOfferCard({
         {isMine ? "You" : otherRoleLabel} offered <span className="font-semibold">{formatPrice(offer.amount)}</span>
       </p>
       {offer.note && <p className="text-sm text-zinc-500 dark:text-zinc-400">{offer.note}</p>}
-      <p className="text-xs text-zinc-400"><LocalDateTime iso={offer.created_at} /></p>
+      <p className="text-xs text-zinc-500 dark:text-zinc-400"><LocalDateTime iso={offer.created_at} /></p>
 
       {isMine ? (
-        <p className="text-xs text-zinc-400">Waiting for {otherRoleLabel.toLowerCase()} to respond…</p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">Waiting for {otherRoleLabel.toLowerCase()} to respond…</p>
       ) : countering ? (
         <OfferForm threadId={threadId} offerToCounter={offer} />
       ) : (
@@ -223,7 +223,7 @@ function OfferHistory({
   };
 
   return (
-    <details className="text-xs text-zinc-400">
+    <details className="text-xs text-zinc-500 dark:text-zinc-400">
       <summary className="cursor-pointer select-none">Offer history ({past.length})</summary>
       <ul className="mt-2 flex flex-col gap-1">
         {past.map((o) => (

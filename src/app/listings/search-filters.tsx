@@ -112,7 +112,7 @@ export function SearchFilters({
         </summary>
         <div className="mt-3">
           <AmenityChips selected={selectedAmenities} />
-          <p className="mt-2 text-xs text-zinc-400">Listings must have everything you pick.</p>
+          <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Listings must have everything you pick.</p>
         </div>
       </details>
 

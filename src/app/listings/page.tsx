@@ -171,7 +171,7 @@ export default async function BrowseListingsPage({
             ) : (
               <span />
             )}
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">
               Page {page} of {totalPages}
             </span>
             {page < totalPages ? (

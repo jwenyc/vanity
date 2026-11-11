@@ -58,7 +58,7 @@ export function ReviewForm({ threadId, otherRole }: { threadId: string; otherRol
       >
         {pending ? "Submitting…" : "Submit review"}
       </button>
-      <p className="text-xs text-zinc-400">
+      <p className="text-xs text-zinc-500 dark:text-zinc-400">
         Your review stays hidden until the {otherRole.toLowerCase()} leaves one too.
       </p>
     </form>

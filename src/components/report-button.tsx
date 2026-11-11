@@ -32,7 +32,7 @@ export function ReportButton({
   const [open, setOpen] = useState(false);
 
   if (state.status === "success") {
-    return <p className="text-xs text-zinc-400">{state.message}</p>;
+    return <p className="text-xs text-zinc-500 dark:text-zinc-400">{state.message}</p>;
   }
 
   if (!open) {
@@ -40,7 +40,7 @@ export function ReportButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-xs text-zinc-400 underline-offset-2 hover:text-zinc-600 hover:underline dark:hover:text-zinc-300"
+        className="text-xs text-zinc-500 dark:text-zinc-400 underline-offset-2 hover:text-zinc-600 hover:underline dark:hover:text-zinc-300"
       >
         {label}
       </button>
@@ -87,7 +87,7 @@ export function ReportButton({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+          className="rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
         >
           Cancel
         </button>

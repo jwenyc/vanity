@@ -105,7 +105,7 @@ export function MobileNav({
                 className={`h-[15px] w-[15px] flex-none transition-colors motion-reduce:transition-none ${
                   isActive
                     ? "text-accent-600"
-                    : "text-zinc-400 group-hover:text-zinc-600 dark:text-zinc-500 dark:group-hover:text-zinc-300"
+                    : "text-zinc-500 group-hover:text-zinc-600 dark:text-zinc-500 dark:group-hover:text-zinc-300"
                 }`}
               />
               {link.label}

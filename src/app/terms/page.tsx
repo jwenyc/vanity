@@ -22,7 +22,7 @@ export default function TermsPage() {
         <h1 className="text-2xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
           Terms of Service
         </h1>
-        <p className="mt-2 text-xs text-zinc-400">Last updated August 2026</p>
+        <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Last updated August 2026</p>
 
         <p className={`${p} mt-6`}>
           Vanity is a sublet-listing and messaging platform for interns and

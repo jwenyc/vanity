@@ -53,7 +53,7 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
                   setPreview(null);
                   setRemoveAvatar(true);
                 }}
-                className="text-left text-xs font-medium text-zinc-400 underline hover:text-zinc-600 dark:hover:text-zinc-300"
+                className="text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 underline hover:text-zinc-600 dark:hover:text-zinc-300"
               >
                 Remove photo
               </button>
@@ -92,7 +92,7 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
             <option key={name} value={name} />
           ))}
         </datalist>
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           Pick from the list or just type your own — it&apos;s free text either way.
         </p>
       </div>

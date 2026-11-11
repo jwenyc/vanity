@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { NYC_NEIGHBORHOODS } from "@/lib/nyc-neighborhoods";
 import { DescriptionField } from "@/components/description-field";
 import { AmenityChips } from "@/components/amenity-chips";
+import { PhotoUploader } from "@/components/photo-uploader";
 import { LANDLORD_AWARE_OPTIONS } from "@/lib/landlord-aware";
 import type { Listing } from "@/lib/supabase/types";
 import { updateListing, type UpdateListingState } from "../actions";
@@ -17,6 +18,8 @@ const initialState: UpdateListingState = { status: "idle" };
 export function EditListingForm({ listing }: { listing: Listing }) {
   const boundAction = updateListing.bind(null, listing.id);
   const [state, formAction, pending] = useActionState(boundAction, initialState);
+  // True while a photo is still uploading (or failed), so Save waits for it.
+  const [photosBlocked, setPhotosBlocked] = useState(false);
 
   return (
     <form id="edit-listing-form" action={formAction} className="flex flex-col gap-6">
@@ -37,7 +40,7 @@ export function EditListingForm({ listing }: { listing: Listing }) {
             <option key={n} value={n} />
           ))}
         </datalist>
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           Neighborhood only — the exact address is shared after a match is confirmed.
         </p>
       </div>
@@ -47,7 +50,7 @@ export function EditListingForm({ listing }: { listing: Listing }) {
           Price per month
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400">
             $
           </span>
           <input
@@ -130,56 +133,19 @@ export function EditListingForm({ listing }: { listing: Listing }) {
 
       <DescriptionField formId="edit-listing-form" defaultValue={listing.description} />
 
-      {listing.photos.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <span className={labelClass}>Current photos</span>
-          <div className="grid grid-cols-3 gap-2">
-            {listing.photos.map((url) => (
-              <label key={url} className="group relative cursor-pointer">
-                {/* eslint-disable-next-line @next/next/no-img-element -- external Supabase Storage URLs */}
-                <img
-                  src={url}
-                  alt=""
-                  className="aspect-square w-full rounded-lg object-cover"
-                />
-                <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/0 transition-colors group-has-[:checked]:bg-black/60">
-                  <span className="hidden text-xs font-medium text-white group-has-[:checked]:block">
-                    Removing
-                  </span>
-                </div>
-                <input type="checkbox" name="removePhotos" value={url} className="sr-only" />
-              </label>
-            ))}
-          </div>
-          <p className="text-xs text-zinc-400">Click a photo to mark it for removal.</p>
-        </div>
-      )}
-
       <div className="flex flex-col gap-2">
         <span className={labelClass}>
-          Amenities <span className="font-normal text-zinc-400">(optional)</span>
+          Amenities <span className="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span>
         </span>
         <AmenityChips selected={listing.amenities} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="photos" className={labelClass}>
-          Add more photos <span className="font-normal text-zinc-400">(optional)</span>
-        </label>
-        <input
-          id="photos"
-          name="photos"
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          multiple
-          className="w-full rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-500 file:mr-3 file:rounded-lg file:border-0 file:bg-accent-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400 dark:file:bg-white dark:file:text-zinc-900"
-        />
-      </div>
+      <PhotoUploader initialUrls={listing.photos} onBlockedChange={setPhotosBlocked} />
 
       <div className="flex flex-col gap-2">
         <label htmlFor="landlord_aware" className={labelClass}>
           Does your landlord or building know you&apos;re subletting?{" "}
-          <span className="font-normal text-zinc-400">(optional)</span>
+          <span className="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span>
         </label>
         <select
           id="landlord_aware"
@@ -193,7 +159,7 @@ export function EditListingForm({ listing }: { listing: Listing }) {
             </option>
           ))}
         </select>
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           Shown to renters so they know what they&apos;re agreeing to.
         </p>
       </div>
@@ -204,7 +170,7 @@ export function EditListingForm({ listing }: { listing: Listing }) {
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || photosBlocked}
         className="w-full rounded-xl bg-accent-600 px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-accent-700 disabled:opacity-60"
       >
         {pending ? "Saving…" : "Save changes"}

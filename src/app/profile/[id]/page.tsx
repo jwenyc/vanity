@@ -110,7 +110,7 @@ export default async function ProfilePage({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-zinc-400">No listings posted yet.</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">No listings posted yet.</p>
         )}
 
         {reviewCount > 0 && (

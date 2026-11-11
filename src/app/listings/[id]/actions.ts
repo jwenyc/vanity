@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { parseListingFields, uploadListingPhotos } from "@/lib/listing-form-helpers";
+import { parseListingFields } from "@/lib/listing-form-helpers";
+import {
+  LISTING_PHOTO_BUCKET,
+  parsePhotoUrls,
+  storagePathFromUrl,
+} from "@/lib/listing-photos";
 import type { Listing } from "@/lib/supabase/types";
 
 // Finds the renter's existing conversation about this listing, or starts a
@@ -93,24 +98,34 @@ export async function updateListing(
     return { status: "error", message: parsed.error };
   }
 
-  const removedPhotos = new Set(formData.getAll("removePhotos").map(String));
-  const keptPhotos = listing.photos.filter((url) => !removedPhotos.has(url));
-
-  const uploaded = await uploadListingPhotos(supabase, user.id, formData);
-  if ("error" in uploaded) {
-    return { status: "error", message: uploaded.error };
+  // The uploader submits the complete, ordered photo list (kept and newly
+  // added alike), so the saved list simply becomes that list.
+  const photos = parsePhotoUrls(formData, user.id);
+  if ("error" in photos) {
+    return { status: "error", message: photos.error };
   }
 
   const { error } = await supabase
     .from("listings")
     .update({
       ...parsed.fields,
-      photos: [...keptPhotos, ...uploaded.urls],
+      photos: photos.urls,
     })
     .eq("id", listingId);
 
   if (error) {
     return { status: "error", message: error.message };
+  }
+
+  // Best-effort tidy-up so removed photos do not sit in storage forever
+  // (storage space is limited). Only ever this host's own files.
+  const kept = new Set(photos.urls);
+  const removedPaths = listing.photos
+    .filter((url) => !kept.has(url))
+    .map(storagePathFromUrl)
+    .filter((path): path is string => !!path && path.startsWith(`${user.id}/`));
+  if (removedPaths.length > 0) {
+    await supabase.storage.from(LISTING_PHOTO_BUCKET).remove(removedPaths);
   }
 
   redirect(`/listings/${listingId}`);

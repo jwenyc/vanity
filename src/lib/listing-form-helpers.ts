@@ -1,6 +1,4 @@
-import { randomUUID } from "node:crypto";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, LandlordAware } from "@/lib/supabase/types";
+import type { LandlordAware } from "@/lib/supabase/types";
 import { cleanAmenities } from "@/lib/amenities";
 
 // Shared between the "post a sublet" and "edit listing" forms, which submit
@@ -62,33 +60,4 @@ export function parseListingFields(
       amenities: cleanAmenities(formData.getAll("amenities")),
     },
   };
-}
-
-// Uploads any newly-selected photo files under this host's own storage
-// folder (the storage policies only allow writing under your own user id)
-// and returns their public URLs.
-export async function uploadListingPhotos(
-  supabase: SupabaseClient<Database>,
-  userId: string,
-  formData: FormData,
-): Promise<{ urls: string[] } | { error: string }> {
-  const files = formData
-    .getAll("photos")
-    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
-
-  const urls: string[] = [];
-  for (const file of files) {
-    const ext = file.name.split(".").pop() || "jpg";
-    const path = `${userId}/${randomUUID()}.${ext}`;
-    const { error } = await supabase.storage
-      .from("listing-photos")
-      .upload(path, file, { contentType: file.type });
-
-    if (error) return { error: `Photo upload failed: ${error.message}` };
-
-    const { data } = supabase.storage.from("listing-photos").getPublicUrl(path);
-    urls.push(data.publicUrl);
-  }
-
-  return { urls };
 }
