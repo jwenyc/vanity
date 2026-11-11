@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { NYC_NEIGHBORHOODS } from "@/lib/nyc-neighborhoods";
 import { DescriptionField } from "@/components/description-field";
+import { AmenityChips } from "@/components/amenity-chips";
 import { LANDLORD_AWARE_OPTIONS } from "@/lib/landlord-aware";
 import { createListing, type CreateListingState } from "./actions";
 
@@ -112,6 +113,13 @@ export function ListingForm() {
       </div>
 
       <DescriptionField formId="listing-form" />
+
+      <div className="flex flex-col gap-2">
+        <span className={labelClass}>
+          Amenities <span className="font-normal text-zinc-400">(optional)</span>
+        </span>
+        <AmenityChips selected={[]} />
+      </div>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="photos" className={labelClass}>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ListingCard } from "@/components/listing-card";
 import { getFavoritedIds } from "@/lib/favorites";
+import { cleanAmenities } from "@/lib/amenities";
 import { SearchFilters } from "./search-filters";
 
 const PAGE_SIZE = 12;
@@ -60,6 +61,9 @@ export default async function BrowseListingsPage({
   const maxPrice = first(params.maxPrice);
   const from = first(params.from);
   const to = first(params.to);
+  const amenities = cleanAmenities(
+    Array.isArray(params.amenities) ? params.amenities : [params.amenities],
+  );
   const sortParam = first(params.sort);
   const sort: SortKey = isSortKey(sortParam) ? sortParam : "newest";
 
@@ -81,6 +85,8 @@ export default async function BrowseListingsPage({
   // A listing only matches if it covers the renter's whole desired window.
   if (from) query = query.lte("start_date", from);
   if (to) query = query.gte("end_date", to);
+  // Array "contains": a listing matches only if it has every ticked amenity.
+  if (amenities.length > 0) query = query.contains("amenities", amenities);
 
   const { column, ascending } = SORT_OPTIONS[sort];
   query = query.order(column, { ascending }).range(rangeStart, rangeEnd);
@@ -109,6 +115,11 @@ export default async function BrowseListingsPage({
     const qp = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {
       if (key === "page" || !value) continue;
+      // Amenities can repeat (?amenities=a&amenities=b); everything else is single-valued.
+      if (key === "amenities") {
+        for (const a of amenities) qp.append("amenities", a);
+        continue;
+      }
       qp.set(key, first(value));
     }
     if (targetPage > 1) qp.set("page", String(targetPage));
@@ -123,7 +134,7 @@ export default async function BrowseListingsPage({
           Browse sublets
         </h1>
 
-        <SearchFilters myDomain={myProfile?.email_domain ?? null} />
+        <SearchFilters myDomain={myProfile?.email_domain ?? null} selectedAmenities={amenities} />
 
         <div className="mt-6 flex flex-col gap-3">
           {error && (

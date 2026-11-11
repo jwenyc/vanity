@@ -923,3 +923,15 @@ create policy "listings_update_admin"
   with check (public.is_admin());
 
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------------
+-- Amenities: a fixed set of short keys (see src/lib/amenities.ts) a host ticks
+-- on a listing, e.g. {furnished,wifi_included}. A GIN index makes the Browse
+-- filter ("has all of these") fast via the array-contains operator.
+-- Existing listings simply start with none ticked.
+-- ---------------------------------------------------------------------------
+alter table public.listings add column if not exists amenities text[] not null default '{}';
+
+create index if not exists listings_amenities_idx on public.listings using gin (amenities);
+
+notify pgrst, 'reload schema';

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { NYC_NEIGHBORHOODS } from "@/lib/nyc-neighborhoods";
 import { DescriptionField } from "@/components/description-field";
+import { AmenityChips } from "@/components/amenity-chips";
 import { LANDLORD_AWARE_OPTIONS } from "@/lib/landlord-aware";
 import type { Listing } from "@/lib/supabase/types";
 import { updateListing, type UpdateListingState } from "../actions";
@@ -153,6 +154,13 @@ export function EditListingForm({ listing }: { listing: Listing }) {
           <p className="text-xs text-zinc-400">Click a photo to mark it for removal.</p>
         </div>
       )}
+
+      <div className="flex flex-col gap-2">
+        <span className={labelClass}>
+          Amenities <span className="font-normal text-zinc-400">(optional)</span>
+        </span>
+        <AmenityChips selected={listing.amenities} />
+      </div>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="photos" className={labelClass}>

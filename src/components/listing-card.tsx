@@ -4,6 +4,7 @@ import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
 import { ListingStatusBadge } from "./listing-status-badge";
 import { VerifiedBadge } from "./verified-badge";
 import { FavoriteButton } from "./favorite-button";
+import { AmenityTags } from "./amenity-display";
 
 export function ListingCard({
   listing,
@@ -88,6 +89,8 @@ export function ListingCard({
               <span className="truncate">{formatDateRange(listing.start_date, listing.end_date)}</span>
             </span>
           </div>
+
+          <AmenityTags amenities={listing.amenities} />
 
           {hostDomain && <VerifiedBadge domain={hostDomain} />}
         </div>

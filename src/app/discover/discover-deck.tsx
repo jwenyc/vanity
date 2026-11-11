@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { AmenityTags } from "@/components/amenity-display";
 import { decideListing, resetPasses, undoDecision, type DiscoverDecision } from "@/lib/discover-actions";
 import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
 
@@ -17,6 +18,7 @@ export interface DiscoverListing {
   end_date: string;
   description: string;
   photos: string[];
+  amenities: string[];
   hostDomain: string | null;
 }
 
@@ -244,6 +246,7 @@ export function DiscoverDeck({ listings }: { listings: DiscoverListing[] }) {
                   <VerifiedBadge domain={current.hostDomain} />
                 </div>
               )}
+              <AmenityTags amenities={current.amenities} max={4} />
               {current.description && (
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
                   {current.description}

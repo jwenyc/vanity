@@ -30,6 +30,7 @@ export type Listing = {
   bathrooms: number;
   description: string;
   photos: string[];
+  amenities: string[];
   status: ListingStatus;
   approved: boolean;
   landlord_aware: LandlordAware;

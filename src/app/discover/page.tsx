@@ -35,7 +35,7 @@ export default async function DiscoverPage() {
   let query = supabase
     .from("listings")
     .select(
-      "id, neighborhood, price_monthly, bedrooms, bathrooms, start_date, end_date, description, photos, host:profiles!host_id(email_domain)",
+      "id, neighborhood, price_monthly, bedrooms, bathrooms, start_date, end_date, description, photos, amenities, host:profiles!host_id(email_domain)",
     )
     .eq("approved", true)
     .eq("status", "active")
@@ -59,6 +59,7 @@ export default async function DiscoverPage() {
     end_date: l.end_date,
     description: l.description,
     photos: l.photos,
+    amenities: l.amenities,
     hostDomain: l.host?.email_domain ?? null,
   }));
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NYC_NEIGHBORHOODS } from "@/lib/nyc-neighborhoods";
+import { AmenityChips } from "@/components/amenity-chips";
 
 // Plain GET form — filtering works by navigating to /listings?... so it
 // needs zero client-side JavaScript and works the same on any device.
@@ -7,7 +8,13 @@ const inputClass =
   "w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-zinc-100";
 const labelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400";
 
-export function SearchFilters({ myDomain }: { myDomain: string | null }) {
+export function SearchFilters({
+  myDomain,
+  selectedAmenities = [],
+}: {
+  myDomain: string | null;
+  selectedAmenities?: string[];
+}) {
   return (
     <form method="get" className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-card dark:bg-zinc-900">
       <div className="flex flex-col gap-1.5">
@@ -96,6 +103,16 @@ export function SearchFilters({ myDomain }: { myDomain: string | null }) {
               <input id="to" name="to" type="date" className={inputClass} />
             </div>
           </div>
+        </div>
+      </details>
+
+      <details className="group" open={selectedAmenities.length > 0}>
+        <summary className="cursor-pointer list-none text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50">
+          Amenities{selectedAmenities.length > 0 ? ` (${selectedAmenities.length})` : ""}
+        </summary>
+        <div className="mt-3">
+          <AmenityChips selected={selectedAmenities} />
+          <p className="mt-2 text-xs text-zinc-400">Listings must have everything you pick.</p>
         </div>
       </details>
 

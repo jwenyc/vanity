@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, LandlordAware } from "@/lib/supabase/types";
+import { cleanAmenities } from "@/lib/amenities";
 
 // Shared between the "post a sublet" and "edit listing" forms, which submit
 // the same shape of data.
@@ -14,6 +15,7 @@ export interface ListingFields {
   bathrooms: number;
   description: string;
   landlord_aware: LandlordAware;
+  amenities: string[];
 }
 
 export function parseListingFields(
@@ -57,6 +59,7 @@ export function parseListingFields(
       bathrooms,
       description,
       landlord_aware: landlordAware,
+      amenities: cleanAmenities(formData.getAll("amenities")),
     },
   };
 }

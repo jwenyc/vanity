@@ -8,6 +8,7 @@ import { ListingStatusBadge } from "@/components/listing-status-badge";
 import { ReportButton } from "@/components/report-button";
 import { SafetyNotice } from "@/components/safety-notice";
 import { LANDLORD_AWARE_BADGE } from "@/lib/landlord-aware";
+import { AmenityList } from "@/components/amenity-display";
 import { ShareListingButton } from "@/components/share-listing-button";
 import { getListingViewCount, recordListingView } from "@/lib/listing-views";
 import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
@@ -205,6 +206,8 @@ export default async function ListingDetailPage({
         <p className="mt-6 whitespace-pre-wrap text-base text-zinc-700 dark:text-zinc-300">
           {listing.description}
         </p>
+
+        <AmenityList amenities={listing.amenities} />
 
         {!user && (
           <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl bg-white p-5 text-center shadow-card dark:bg-zinc-900">
