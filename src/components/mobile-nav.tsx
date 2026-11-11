@@ -128,8 +128,8 @@ export function MobileNav({
 
   return (
     <>
-      {/* Wider screens: inline links with a sliding underline. */}
-      <nav aria-label="Main" className="hidden items-center gap-5 sm:flex">
+      {/* Wider screens: icon + label links with a sliding underline. */}
+      <nav aria-label="Main" className="hidden items-center gap-6 sm:flex">
         {links.map((link) => {
           const isActive = link.href === active;
           return (
@@ -137,17 +137,25 @@ export function MobileNav({
               key={link.href}
               href={link.href}
               aria-current={isActive ? "page" : undefined}
-              className={`group relative flex items-center gap-1.5 py-1 text-sm font-medium transition-colors ${
+              className={`group relative flex items-center gap-1.5 py-1 text-sm font-medium transition-colors motion-reduce:transition-none ${
                 isActive
                   ? "text-zinc-900 dark:text-zinc-50"
-                  : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+                  : "text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50"
               }`}
             >
+              <Icon
+                name={link.icon}
+                className={`h-[15px] w-[15px] flex-none transition-colors motion-reduce:transition-none ${
+                  isActive
+                    ? "text-accent-600"
+                    : "text-zinc-400 group-hover:text-zinc-600 dark:text-zinc-500 dark:group-hover:text-zinc-300"
+                }`}
+              />
               {link.label}
               {link.badge && <Dot />}
               <span
                 aria-hidden="true"
-                className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent-600 transition-transform duration-300 motion-reduce:transition-none ${
+                className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent-600 transition-transform duration-300 motion-reduce:transition-none ${EASE} ${
                   isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                 }`}
               />
@@ -157,7 +165,7 @@ export function MobileNav({
         <form action={signOutAction}>
           <button
             type="submit"
-            className="text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            className="rounded-full border border-zinc-300 px-3.5 py-1 text-xs font-medium text-zinc-500 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-900 motion-reduce:transition-none dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
           >
             Sign out
           </button>
