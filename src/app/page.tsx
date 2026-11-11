@@ -139,9 +139,6 @@ export default async function Home() {
           <Link href="/listings/new" className="hover:text-zinc-900 dark:hover:text-zinc-50">
             Post a sublet
           </Link>
-          <Link href="/listings/mine" className="hover:text-zinc-900 dark:hover:text-zinc-50">
-            My listings
-          </Link>
         </div>
       </div>
 
