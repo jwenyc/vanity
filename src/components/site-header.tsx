@@ -42,47 +42,17 @@ export async function SiteHeader() {
               <VerifiedBadge domain={emailDomain} />
             </Link>
           )}
-          <MobileNav hasIndicator={unread}>
-            <Link
-              href="/discover"
-              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-            >
-              Discover
-            </Link>
-            <Link
-              href="/listings"
-              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-            >
-              Browse
-            </Link>
-            <Link
-              href="/listings/mine"
-              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-            >
-              My listings
-            </Link>
-            <Link
-              href="/saved"
-              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-            >
-              Saved
-            </Link>
-            <Link
-              href="/messages"
-              className="flex items-center gap-1.5 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-            >
-              Messages
-              {unread && <span className="h-2 w-2 rounded-full bg-blue-500" aria-label="Unread" />}
-            </Link>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-              >
-                Sign out
-              </button>
-            </form>
-          </MobileNav>
+          <MobileNav
+            hasIndicator={unread}
+            signOutAction={signOut}
+            links={[
+              { href: "/discover", label: "Discover", icon: "discover" },
+              { href: "/listings", label: "Browse", icon: "browse" },
+              { href: "/listings/mine", label: "My listings", icon: "listings" },
+              { href: "/saved", label: "Saved", icon: "saved" },
+              { href: "/messages", label: "Messages", icon: "messages", badge: unread },
+            ]}
+          />
         </div>
       ) : (
         <Link
