@@ -1,10 +1,7 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { hasUnreadMessages } from "@/lib/unread-messages";
-import { VerifiedBadge } from "./verified-badge";
-import { MobileNav } from "./mobile-nav";
-import { Avatar } from "./avatar";
+import { SiteHeaderView, type HeaderUser } from "./site-header-view";
 
 export async function SiteHeader() {
   const supabase = await createClient();
@@ -12,56 +9,25 @@ export async function SiteHeader() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  let emailDomain: string | null = null;
-  let avatarUrl: string | null = null;
+  let headerUser: HeaderUser | null = null;
   let unread = false;
   if (user) {
     const [{ data: profile }, unreadResult] = await Promise.all([
-      supabase.from("profiles").select("email_domain, avatar_url").eq("id", user.id).single(),
+      supabase
+        .from("profiles")
+        .select("email_domain, avatar_url, display_name")
+        .eq("id", user.id)
+        .single(),
       hasUnreadMessages(supabase, user.id),
     ]);
-    emailDomain = profile?.email_domain ?? null;
-    avatarUrl = profile?.avatar_url ?? null;
+    headerUser = {
+      id: user.id,
+      emailDomain: profile?.email_domain ?? null,
+      avatarUrl: profile?.avatar_url ?? null,
+      displayName: profile?.display_name ?? null,
+    };
     unread = unreadResult;
   }
 
-  return (
-    <header className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-      <Link
-        href="/"
-        className="font-wordmark text-2xl font-semibold italic text-zinc-900 dark:text-zinc-50"
-      >
-        Vanity
-      </Link>
-
-      {user ? (
-        <div className="flex items-center gap-3">
-          {emailDomain && (
-            <Link href={`/profile/${user.id}`} aria-label="Your profile" className="flex items-center gap-2">
-              <Avatar avatarUrl={avatarUrl} fallbackText={emailDomain} size="sm" />
-              <VerifiedBadge domain={emailDomain} />
-            </Link>
-          )}
-          <MobileNav
-            hasIndicator={unread}
-            signOutAction={signOut}
-            links={[
-              { href: "/discover", label: "Discover", icon: "discover" },
-              { href: "/listings", label: "Browse", icon: "browse" },
-              { href: "/listings/mine", label: "My listings", icon: "listings" },
-              { href: "/saved", label: "Saved", icon: "saved" },
-              { href: "/messages", label: "Messages", icon: "messages", badge: unread },
-            ]}
-          />
-        </div>
-      ) : (
-        <Link
-          href="/login"
-          className="text-sm font-medium text-zinc-900 hover:underline dark:text-zinc-50"
-        >
-          Sign in
-        </Link>
-      )}
-    </header>
-  );
+  return <SiteHeaderView user={headerUser} unread={unread} signOutAction={signOut} />;
 }
