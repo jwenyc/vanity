@@ -135,11 +135,12 @@ export default async function Home() {
         >
           Browse with filters
         </Link>
-        <div className="mt-4 flex gap-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-          <Link href="/listings/new" className="hover:text-zinc-900 dark:hover:text-zinc-50">
-            Post a sublet
-          </Link>
-        </div>
+        <Link
+          href="/listings/new"
+          className="mt-3 w-full max-w-xs rounded-xl border border-zinc-300 px-4 py-3 text-base font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+        >
+          Post a sublet
+        </Link>
       </div>
 
       {(unreadCount > 0 || !!pendingCount) && (
