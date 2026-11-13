@@ -217,25 +217,9 @@ export default async function Home() {
 
       <div className="mx-auto mt-10 w-full max-w-md">
         <h2 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-          Browse by neighborhood
+          Find your neighborhood
         </h2>
         <NeighborhoodBrowser boroughs={POPULAR_NEIGHBORHOODS_BY_BOROUGH} />
-        <Link
-          href="/neighborhoods"
-          className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-card transition-colors hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-        >
-          <span>
-            <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-              Not sure where to live?
-            </span>
-            <span className="block text-xs text-zinc-500 dark:text-zinc-400">
-              Read a quick guide to each neighborhood: the vibe, the trains, the commute.
-            </span>
-          </span>
-          <span aria-hidden="true" className="text-zinc-400">
-            &rsaquo;
-          </span>
-        </Link>
       </div>
 
       {recentListings && recentListings.length > 0 && (
