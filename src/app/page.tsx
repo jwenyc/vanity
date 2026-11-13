@@ -59,6 +59,12 @@ export default async function Home() {
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </Link>
+          <Link
+            href="/neighborhoods"
+            className="mt-4 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
+          >
+            Not sure where to live? Explore neighborhoods
+          </Link>
         </div>
 
         <a
@@ -214,6 +220,22 @@ export default async function Home() {
           Browse by neighborhood
         </h2>
         <NeighborhoodBrowser boroughs={POPULAR_NEIGHBORHOODS_BY_BOROUGH} />
+        <Link
+          href="/neighborhoods"
+          className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-card transition-colors hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+        >
+          <span>
+            <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+              Not sure where to live?
+            </span>
+            <span className="block text-xs text-zinc-500 dark:text-zinc-400">
+              Read a quick guide to each neighborhood: the vibe, the trains, the commute.
+            </span>
+          </span>
+          <span aria-hidden="true" className="text-zinc-400">
+            &rsaquo;
+          </span>
+        </Link>
       </div>
 
       {recentListings && recentListings.length > 0 && (
