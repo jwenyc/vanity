@@ -1,5 +1,6 @@
 "use client";
 
+import { PhotoImage } from "@/components/photo-image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -202,8 +203,7 @@ export function DiscoverDeck({ listings }: { listings: DiscoverListing[] }) {
           <div className="flex flex-col">
             {current.photos.length > 0 ? (
               current.photos.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element -- external Supabase Storage URLs
-                <img
+                <PhotoImage
                   key={src}
                   src={src}
                   alt=""

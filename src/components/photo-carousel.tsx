@@ -1,5 +1,6 @@
 "use client";
 
+import { PhotoImage } from "@/components/photo-image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -80,8 +81,7 @@ export function PhotoCarousel({
               tabIndex={i === 0 ? 0 : -1}
               className="block h-full w-full flex-none snap-center"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- external Supabase Storage URLs */}
-              <img
+              <PhotoImage
                 src={src}
                 alt={i === 0 ? alt : `${alt}, photo ${i + 1}`}
                 draggable={false}

@@ -6,7 +6,9 @@ import { prepareListingPhoto } from "@/lib/prepare-photo";
 import {
   LISTING_PHOTO_BUCKET,
   MAX_LISTING_PHOTOS,
+  pathsWithThumbnails,
   storagePathFromUrl,
+  thumbnailPath,
 } from "@/lib/listing-photos";
 
 type PhotoItem = {
@@ -100,7 +102,7 @@ export function PhotoUploader({
 
   async function upload(id: string, file: File) {
     try {
-      const { blob, ext, type } = await prepareListingPhoto(file);
+      const { blob, ext, type, thumb } = await prepareListingPhoto(file);
       const supabase = createClient();
       const {
         data: { user },
@@ -112,6 +114,17 @@ export function PhotoUploader({
         .from(LISTING_PHOTO_BUCKET)
         .upload(path, blob, { contentType: type });
       if (error) throw new Error(error.message);
+
+      // The small copy is a nice-to-have: if it fails to upload, cards simply
+      // fall back to the full-size photo.
+      if (thumb) {
+        const thumbPath = thumbnailPath(path);
+        if (thumbPath) {
+          await supabase.storage
+            .from(LISTING_PHOTO_BUCKET)
+            .upload(thumbPath, thumb, { contentType: "image/jpeg" });
+        }
+      }
 
       const { data } = supabase.storage.from(LISTING_PHOTO_BUCKET).getPublicUrl(path);
       patch(id, { url: data.publicUrl, status: "done", error: undefined });
@@ -165,7 +178,9 @@ export function PhotoUploader({
     // storage right away. Saved photos are cleaned up when the listing saves.
     if (item.file && item.url) {
       const path = storagePathFromUrl(item.url);
-      if (path) void createClient().storage.from(LISTING_PHOTO_BUCKET).remove([path]);
+      if (path) {
+        void createClient().storage.from(LISTING_PHOTO_BUCKET).remove(pathsWithThumbnails([path]));
+      }
     }
   }
 

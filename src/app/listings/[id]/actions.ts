@@ -7,6 +7,7 @@ import { parseListingFields } from "@/lib/listing-form-helpers";
 import {
   LISTING_PHOTO_BUCKET,
   parsePhotoUrls,
+  pathsWithThumbnails,
   storagePathFromUrl,
 } from "@/lib/listing-photos";
 import type { Listing } from "@/lib/supabase/types";
@@ -125,7 +126,9 @@ export async function updateListing(
     .map(storagePathFromUrl)
     .filter((path): path is string => !!path && path.startsWith(`${user.id}/`));
   if (removedPaths.length > 0) {
-    await supabase.storage.from(LISTING_PHOTO_BUCKET).remove(removedPaths);
+    await supabase.storage
+      .from(LISTING_PHOTO_BUCKET)
+      .remove(pathsWithThumbnails(removedPaths));
   }
 
   redirect(`/listings/${listingId}`);

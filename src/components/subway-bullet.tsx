@@ -1,6 +1,6 @@
 // The round subway-line badge, in the official MTA colors. Yellow (N Q R W)
 // needs dark text to be readable; every other color takes white.
-const SUBWAY_COLORS: Record<string, string> = {
+export const SUBWAY_COLORS: Record<string, string> = {
   "1": "#EE352E",
   "2": "#EE352E",
   "3": "#EE352E",

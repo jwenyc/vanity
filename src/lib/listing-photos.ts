@@ -50,3 +50,33 @@ export function parsePhotoUrls(
   }
   return { urls };
 }
+
+// Every photo the uploader saves also gets a small sibling file, named by
+// adding "-thumb" before the extension ("abc.jpg" -> "abc-thumb.jpg"). Cards
+// and the swipe deck show the small one so phones are not downloading
+// 2000px images for a 400px card. Photos uploaded before this existed have no
+// sibling; <PhotoImage> falls back to the original when the small one is
+// missing.
+export const THUMB_SUFFIX = "-thumb";
+
+export function thumbnailUrl(url: string): string {
+  const match = /^(.*)\.jpg(\?.*)?$/i.exec(url);
+  if (!match || match[1].endsWith(THUMB_SUFFIX)) return url;
+  return `${match[1]}${THUMB_SUFFIX}.jpg${match[2] ?? ""}`;
+}
+
+// "<user>/abc.jpg" -> "<user>/abc-thumb.jpg" (undefined for non-JPEGs).
+export function thumbnailPath(path: string): string | undefined {
+  const match = /^(.*)\.jpg$/i.exec(path);
+  if (!match || match[1].endsWith(THUMB_SUFFIX)) return undefined;
+  return `${match[1]}${THUMB_SUFFIX}.jpg`;
+}
+
+// Storage paths to delete when a photo is removed: the photo plus its small
+// copy, when it has one.
+export function pathsWithThumbnails(paths: string[]): string[] {
+  return paths.flatMap((path) => {
+    const thumb = thumbnailPath(path);
+    return thumb ? [path, thumb] : [path];
+  });
+}

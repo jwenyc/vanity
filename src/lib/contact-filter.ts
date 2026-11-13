@@ -16,7 +16,7 @@ const PHONE_PATTERN = /(?:\+?\d[\s.()-]*){9,}\d/;
 // once they've actually agreed on a deal. Deliberately narrow to keep the
 // false-positive rate low.
 const SCAM_PAYMENT_PATTERN =
-  /\b(wire transfer|bank wire|western union|money ?gram|gift card|itunes card|google play card)\b/i;
+  /\b(wire transfers?|bank wires?|western union|money ?grams?|gift cards?|itunes cards?|google play cards?)\b/i;
 
 export type ContactInfoKind = "email" | "phone" | "scam_payment";
 
