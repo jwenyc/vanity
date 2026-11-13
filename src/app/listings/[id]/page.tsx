@@ -12,6 +12,7 @@ import { AmenityList } from "@/components/amenity-display";
 import { ShareListingButton } from "@/components/share-listing-button";
 import { getListingViewCount, recordListingView } from "@/lib/listing-views";
 import { formatBedBath, formatDateRange, formatPrice } from "@/lib/format";
+import { getGuideByName, guidePath } from "@/lib/neighborhood-guides";
 import { startThread } from "./actions";
 import { ListingStatusControl } from "./listing-status-control";
 import { DeleteListingButton } from "./delete-listing-button";
@@ -162,6 +163,14 @@ export default async function ListingDetailPage({
         <p className="mt-1 text-lg text-zinc-700 dark:text-zinc-300">
           {formatPrice(listing.price_monthly)}
         </p>
+        {getGuideByName(listing.neighborhood) && (
+          <Link
+            href={guidePath(listing.neighborhood)}
+            className="mt-1 inline-block text-sm font-medium text-accent-600 underline-offset-2 hover:underline dark:text-accent-700"
+          >
+            About {listing.neighborhood} &rsaquo;
+          </Link>
+        )}
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           {formatBedBath(listing.bedrooms, listing.bathrooms)} ·{" "}
           {formatDateRange(listing.start_date, listing.end_date)}

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ListingCard } from "@/components/listing-card";
 import { getFavoritedIds } from "@/lib/favorites";
 import { cleanAmenities } from "@/lib/amenities";
+import { getGuideByName, guidePath } from "@/lib/neighborhood-guides";
 import { SearchFilters } from "./search-filters";
 
 const PAGE_SIZE = 12;
@@ -130,9 +131,19 @@ export default async function BrowseListingsPage({
   return (
     <main className="flex flex-1 flex-col px-6 py-8">
       <div className="mx-auto w-full max-w-md">
-        <h1 className="mb-6 text-2xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
+        <h1 className="mb-2 text-2xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
           Browse sublets
         </h1>
+        {neighborhood && getGuideByName(neighborhood) ? (
+          <Link
+            href={guidePath(neighborhood)}
+            className="mb-6 inline-block text-sm font-medium text-accent-600 underline-offset-2 hover:underline dark:text-accent-700"
+          >
+            New to {neighborhood}? Read the neighborhood guide &rsaquo;
+          </Link>
+        ) : (
+          <div className="mb-4" />
+        )}
 
         <SearchFilters myDomain={myProfile?.email_domain ?? null} selectedAmenities={amenities} />
 
