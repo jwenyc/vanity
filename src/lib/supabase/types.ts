@@ -362,6 +362,10 @@ export type Database = {
         Args: Record<string, never>;
         Returns: boolean;
       };
+      expire_finished_listings: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
       count_active_listings_for_domain: {
         Args: { target_domain: string };
         Returns: number;

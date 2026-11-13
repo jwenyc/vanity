@@ -935,3 +935,29 @@ alter table public.listings add column if not exists amenities text[] not null d
 create index if not exists listings_amenities_idx on public.listings using gin (amenities);
 
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------------
+-- Auto-expire finished listings. Once a sublet's end date has passed (New York
+-- time) there is nothing left to rent, so an active listing flips to 'expired'.
+-- Booked listings are left alone as a record. Called once a day from the
+-- /api/keepalive cron job. It only ever does what would happen anyway, so it is
+-- safe for the anon key to run it, and it is a no-op when nothing has ended.
+-- Hosts can still flip a listing back to Active themselves.
+-- ---------------------------------------------------------------------------
+create or replace function public.expire_finished_listings()
+returns int as $$
+declare
+  expired_count int;
+begin
+  update public.listings
+  set status = 'expired'
+  where status = 'active'
+    and end_date < (now() at time zone 'America/New_York')::date;
+  get diagnostics expired_count = row_count;
+  return expired_count;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+grant execute on function public.expire_finished_listings() to anon, authenticated;
+
+notify pgrst, 'reload schema';
