@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ListingCard } from "@/components/listing-card";
 import { getCompanyDisplayName } from "@/lib/company-domains";
 import { getFavoritedIds } from "@/lib/favorites";
+import { isPersonalEmailDomain } from "@/lib/free-email";
 
 export async function generateMetadata({
   params,
@@ -25,6 +27,8 @@ export default async function CompanyLandingPage({
 }) {
   const { domain: rawDomain } = await params;
   const domain = rawDomain.toLowerCase();
+  // Gmail and friends are not a school or company, so there is no page for them.
+  if (isPersonalEmailDomain(domain)) notFound();
   const companyName = getCompanyDisplayName(domain);
 
   const supabase = await createClient();

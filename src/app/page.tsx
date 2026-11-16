@@ -10,6 +10,7 @@ import { getCompanyDisplayName } from "@/lib/company-domains";
 import { NeighborhoodBrowser } from "@/components/neighborhood-browser";
 import { CopyLinkCard } from "@/components/copy-link-card";
 import { SITE_URL } from "@/lib/site";
+import { isPersonalEmailDomain } from "@/lib/free-email";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -95,6 +96,13 @@ export default async function Home() {
     .order("created_at", { ascending: false })
     .limit(4);
 
+  // Free addresses (Gmail, ...) are not a school or company, so they have no
+  // "network" of fellow interns to show or share a link for.
+  const workDomain =
+    profile?.email_domain && !isPersonalEmailDomain(profile.email_domain)
+      ? profile.email_domain
+      : null;
+
   const [threadReadInfo, { count: pendingCount }, { data: networkListings }, favoritedIds] =
     await Promise.all([
       getThreadReadInfo(supabase, user.id),
@@ -105,13 +113,13 @@ export default async function Home() {
         .eq("approved", false),
       // Listings from other people at the same company/school — the actual
       // differentiator, so it's worth surfacing before the generic feed.
-      profile?.email_domain
+      workDomain
         ? supabase
             .from("listings")
             .select("*, host:profiles!host_id!inner(email_domain)")
             .eq("approved", true)
             .eq("status", "active")
-            .eq("host.email_domain", profile.email_domain)
+            .eq("host.email_domain", workDomain)
             .neq("host_id", user.id)
             .order("created_at", { ascending: false })
             .limit(4)
@@ -185,14 +193,14 @@ export default async function Home() {
               From your network
             </h2>
             <Link
-              href={`/listings?domain=${encodeURIComponent(profile?.email_domain ?? "")}`}
+              href={`/listings?domain=${encodeURIComponent(workDomain ?? "")}`}
               className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
             >
               View all →
             </Link>
           </div>
           <p className="mb-3 text-xs text-zinc-500 dark:text-zinc-400">
-            Other people at {profile?.email_domain} subletting on Vanity.
+            Other people at {workDomain} subletting on Vanity.
           </p>
           <div className="flex flex-col gap-3">
             {networkListings.map((listing) => (
@@ -207,11 +215,11 @@ export default async function Home() {
         </div>
       )}
 
-      {profile?.email_domain && (
+      {workDomain && (
         <CopyLinkCard
-          heading={`Know other interns at ${getCompanyDisplayName(profile.email_domain)}?`}
-          displayUrl={`vanitysublets.com/companies/${profile.email_domain}`}
-          url={`${SITE_URL}/companies/${profile.email_domain}`}
+          heading={`Know other interns at ${getCompanyDisplayName(workDomain)}?`}
+          displayUrl={`vanitysublets.com/companies/${workDomain}`}
+          url={`${SITE_URL}/companies/${workDomain}`}
         />
       )}
 

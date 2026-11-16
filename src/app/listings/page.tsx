@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ListingCard } from "@/components/listing-card";
 import { getFavoritedIds } from "@/lib/favorites";
 import { cleanAmenities } from "@/lib/amenities";
+import { isPersonalEmailDomain } from "@/lib/free-email";
 import { getGuideByName, guidePath } from "@/lib/neighborhood-guides";
 import { SearchFilters } from "./search-filters";
 
@@ -101,7 +102,10 @@ export default async function BrowseListingsPage({
   // Bubble listings from the viewer's own company/school to the top of
   // this page's results, preserving the underlying (newest-first) order
   // otherwise — Array.prototype.sort is stable, so ties don't reshuffle.
-  const myDomain = myProfile?.email_domain;
+  const myDomain =
+    myProfile?.email_domain && !isPersonalEmailDomain(myProfile.email_domain)
+      ? myProfile.email_domain
+      : undefined;
   const listings =
     sort === "company_first" && myDomain && data
       ? [...data].sort((a, b) => {
@@ -145,7 +149,7 @@ export default async function BrowseListingsPage({
           <div className="mb-4" />
         )}
 
-        <SearchFilters myDomain={myProfile?.email_domain ?? null} selectedAmenities={amenities} />
+        <SearchFilters myDomain={myDomain ?? null} selectedAmenities={amenities} />
 
         <div className="mt-6 flex flex-col gap-3">
           {error && (
