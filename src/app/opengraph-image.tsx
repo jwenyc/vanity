@@ -39,7 +39,7 @@ export default function OpengraphImage() {
           Vanity
         </div>
         <div style={{ display: "flex", fontSize: 34, marginTop: 20, color: "#d9c8bc" }}>
-          Find your summer sublet in NYC
+          Find your sublet in NYC
         </div>
       </div>
     ),

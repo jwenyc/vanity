@@ -16,7 +16,7 @@ export default function NeighborhoodsPage() {
           Neighborhood guides
         </h1>
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          A quick read on where to live this summer: how the area feels, which trains run there, and
+          A quick read on where to live in NYC: how the area feels, which trains run there, and
           how long it takes to get to Midtown.
         </p>
 

@@ -23,9 +23,9 @@ const headingSerif = Newsreader({
 });
 
 const siteUrl = "https://vanitysublets.com";
-const title = "Vanity — NYC Summer Sublets";
+const title = "Vanity — NYC Sublets for Interns and New Grads";
 const description =
-  "A sublet marketplace connecting interns and new grads doing summer internships in NYC.";
+  "A sublet marketplace connecting interns and new grads doing internships and first jobs in NYC, in any season.";
 
 // Both themes are supported; the switch in the footer (and the head script)
 // decide which one is active.

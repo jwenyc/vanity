@@ -91,3 +91,38 @@ body {
     transform: translateY(0);
   }
 }
+
+/* Landing page skyline. Slow, quiet loops; switched off for reduced motion. */
+@keyframes vanity-sun-rise {
+  from {
+    transform: translateY(40px);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes vanity-cloud-drift {
+  from {
+    transform: translateX(-160px);
+  }
+  to {
+    transform: translateX(calc(100vw + 160px));
+  }
+}
+
+@keyframes vanity-window-twinkle {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vanity-anim {
+    animation: none !important;
+  }
+}

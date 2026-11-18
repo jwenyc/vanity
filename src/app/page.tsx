@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -10,6 +9,7 @@ import { getCompanyDisplayName } from "@/lib/company-domains";
 import { NeighborhoodBrowser } from "@/components/neighborhood-browser";
 import { CopyLinkCard } from "@/components/copy-link-card";
 import { SITE_URL } from "@/lib/site";
+import { LandingSkyline } from "@/components/landing-skyline";
 import { isPersonalEmailDomain } from "@/lib/free-email";
 
 export default async function Home() {
@@ -20,31 +20,23 @@ export default async function Home() {
 
   if (!user) {
     return (
-      <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 py-16 text-center">
-        <Image
-          src="https://images.unsplash.com/photo-1767749505538-23e71d1af2c5?q=80&w=1600&auto=format&fit=crop"
-          alt="New York City skyline at sunset with the Empire State Building"
-          fill
-          priority
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#140f0c]/90 via-[#140f0c]/45 to-[#140f0c]/10" />
+      <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-[#fbe3d0] px-6 pb-44 pt-16 text-center md:pb-60 dark:bg-[#231a15]">
+        <LandingSkyline />
 
-        <div className="relative z-10 flex flex-col items-center">
-          <span className="mb-4 rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-zinc-100">
-            NYC · Summer sublets
+        <div className="relative z-10 flex animate-[vanity-fade-in_500ms_ease-out] flex-col items-center motion-reduce:animate-none">
+          <span className="mb-4 rounded-full border border-zinc-900/20 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-zinc-700 dark:border-white/25 dark:text-zinc-300">
+            NYC · Sublets for interns and new grads
           </span>
 
-          <h1 className="max-w-sm text-4xl font-serif font-medium tracking-tight text-white">
-            Find your summer sublet in NYC
+          <h1 className="max-w-sm text-4xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
+            Find your sublet in NYC
           </h1>
-          <p className="mt-3 max-w-xs text-base text-zinc-200">
-            Built for interns and new grads. Sign in with your school or work
-            email to get started.
+          <p className="mt-3 max-w-xs text-base text-zinc-700 dark:text-zinc-300">
+            Any season, any internship. Sign in with your school or work email to get started.
           </p>
           <Link
             href="/login"
-            className="mt-8 flex w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-zinc-50 px-6 py-3.5 text-base font-semibold text-accent-700 shadow-card transition-transform hover:-translate-y-0.5"
+            className="mt-8 flex w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-accent-600 px-6 py-3.5 text-base font-semibold text-white shadow-card transition-transform hover:-translate-y-0.5 hover:bg-accent-700"
           >
             Sign in to browse
             <svg
@@ -62,20 +54,11 @@ export default async function Home() {
           </Link>
           <Link
             href="/neighborhoods"
-            className="mt-4 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
+            className="mt-4 text-sm font-medium text-zinc-700 underline-offset-4 hover:text-zinc-900 hover:underline dark:text-zinc-300 dark:hover:text-zinc-50"
           >
             Not sure where to live? Explore neighborhoods
           </Link>
         </div>
-
-        <a
-          href="https://unsplash.com/photos/new-york-city-skyline-at-sunset-with-empire-state-building-Zmod14qJWws"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="absolute bottom-2 right-3 z-10 text-[11px] text-white/60 hover:text-white/90"
-        >
-          Photo by Yilei (Jerry) Bao / Unsplash
-        </a>
       </main>
     );
   }

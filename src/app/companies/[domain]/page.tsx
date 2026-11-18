@@ -16,7 +16,7 @@ export async function generateMetadata({
   const companyName = getCompanyDisplayName(domain);
   return {
     title: `NYC Sublets for ${companyName} Interns`,
-    description: `Find or list a sublet with fellow ${companyName} interns and employees doing summer internships in NYC — verified by your @${domain.toLowerCase()} email.`,
+    description: `Find or list a sublet with fellow ${companyName} interns and employees doing internships in NYC — verified by your @${domain.toLowerCase()} email.`,
   };
 }
 

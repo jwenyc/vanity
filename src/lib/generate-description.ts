@@ -17,7 +17,7 @@ export interface GenerateDescriptionResult {
   message?: string;
 }
 
-const SYSTEM_PROMPT = `You write short listing descriptions for Vanity, a sublet marketplace connecting NYC summer interns and new grads. A host gives you rough, informal notes about their place; turn them into a polished, warm, and professional 2-4 sentence description a prospective renter would find inviting.
+const SYSTEM_PROMPT = `You write short listing descriptions for Vanity, a sublet marketplace connecting NYC interns and new grads. A host gives you rough, informal notes about their place; turn them into a polished, warm, and professional 2-4 sentence description a prospective renter would find inviting.
 
 Rules:
 - Stay strictly grounded in what the host actually wrote. Never invent amenities, an address, a building name, roommates, or any other detail they didn't mention.

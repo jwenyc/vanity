@@ -1,5 +1,5 @@
 // A curated (not exhaustive) list of well-known companies and universities,
-// skewed toward the NYC summer-internship crowd, offered as type-ahead
+// skewed toward the NYC internship crowd, offered as type-ahead
 // suggestions on the profile's "school or company" field to cut down on
 // typos. The field stays free text underneath — anything not in this list
 // can still be typed in normally.

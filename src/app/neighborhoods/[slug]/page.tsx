@@ -28,7 +28,7 @@ export async function generateMetadata({
   if (!guide) return { title: "Neighborhood — Vanity" };
   return {
     title: `${guide.name} — NYC neighborhood guide | Vanity`,
-    description: `What ${guide.name}, ${guide.borough} is like for a summer sublet: subway lines, commute to Midtown, and what to expect.`,
+    description: `What ${guide.name}, ${guide.borough} is like for a sublet: subway lines, commute to Midtown, and what to expect.`,
   };
 }
 
