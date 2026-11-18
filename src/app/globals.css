@@ -121,8 +121,51 @@ body {
   }
 }
 
+@keyframes vanity-train-run {
+  0% {
+    transform: translateX(-340px);
+  }
+  55%,
+  100% {
+    transform: translateX(calc(100vw + 20px));
+  }
+}
+
+@keyframes vanity-bird-fly {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(calc(100vw + 40px));
+  }
+}
+
+@keyframes vanity-bird-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.35);
+  }
+}
+
+@keyframes vanity-word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vanity-anim {
     animation: none !important;
+  }
+  .vanity-train,
+  .vanity-bird {
+    display: none;
   }
 }

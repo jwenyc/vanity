@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -10,6 +11,7 @@ import { NeighborhoodBrowser } from "@/components/neighborhood-browser";
 import { CopyLinkCard } from "@/components/copy-link-card";
 import { SITE_URL } from "@/lib/site";
 import { LandingSkyline } from "@/components/landing-skyline";
+import { LandingTrain } from "@/components/landing-train";
 import { isPersonalEmailDomain } from "@/lib/free-email";
 
 export default async function Home() {
@@ -22,6 +24,7 @@ export default async function Home() {
     return (
       <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-[#fbe3d0] px-6 pb-44 pt-16 text-center md:pb-60 dark:bg-[#231a15]">
         <LandingSkyline />
+        <LandingTrain />
 
         <div className="relative z-10 flex animate-[vanity-fade-in_500ms_ease-out] flex-col items-center motion-reduce:animate-none">
           <span className="mb-4 rounded-full border border-zinc-900/20 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-zinc-700 dark:border-white/25 dark:text-zinc-300">
@@ -29,7 +32,17 @@ export default async function Home() {
           </span>
 
           <h1 className="max-w-sm text-4xl font-serif font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
-            Find your sublet in NYC
+            {"Find your sublet in NYC".split(" ").map((word, i) => (
+              <Fragment key={i}>
+                {i > 0 && " "}
+                <span
+                  className="vanity-anim inline-block"
+                  style={{ animation: `vanity-word-rise 600ms ease-out ${i * 110}ms both` }}
+                >
+                  {word}
+                </span>
+              </Fragment>
+            ))}
           </h1>
           <p className="mt-3 max-w-xs text-base text-zinc-700 dark:text-zinc-300">
             Any season, any internship. Sign in with your school or work email to get started.

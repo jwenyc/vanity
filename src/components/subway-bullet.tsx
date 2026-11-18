@@ -28,12 +28,19 @@ export const SUBWAY_COLORS: Record<string, string> = {
 
 const DARK_TEXT = new Set(["N", "Q", "R", "W"]);
 
+export function subwayBadgeColors(line: string): { background: string; text: string } {
+  return {
+    background: SUBWAY_COLORS[line] ?? "#808183",
+    text: DARK_TEXT.has(line) ? "#1a1512" : "#ffffff",
+  };
+}
+
 export function SubwayBullet({ line }: { line: string }) {
-  const color = SUBWAY_COLORS[line] ?? "#808183";
+  const { background, text } = subwayBadgeColors(line);
   return (
     <span
       className="inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold"
-      style={{ backgroundColor: color, color: DARK_TEXT.has(line) ? "#1a1512" : "#ffffff" }}
+      style={{ backgroundColor: background, color: text }}
       title={`${line} train`}
     >
       <span className="sr-only">{line} train</span>
