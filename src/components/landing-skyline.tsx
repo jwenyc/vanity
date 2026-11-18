@@ -205,6 +205,108 @@ function Shapes({ pieces }: { pieces: Piece[] }) {
   );
 }
 
+// Lights on the landmark towers, drawn over the dark silhouettes. The x
+// positions match the LANDMARKS list above (g = the ground line).
+const G = VIEW_H;
+const EMPIRE_X = 540;
+const CHRYSLER_X = 690;
+const CHRYSLER_TOP = G - 105;
+const SPIRE_X = 330;
+
+// Empire State style: the upper tiers and needle change color, one after the
+// other from the bottom up.
+const EMPIRE_LIGHTS = [
+  { x: EMPIRE_X + 8, y: G - 110, w: 36, h: 6, delay: 0 },
+  { x: EMPIRE_X + 15, y: G - 132, w: 22, h: 22, delay: 0.5 },
+  { x: EMPIRE_X + 21, y: G - 148, w: 10, h: 16, delay: 1 },
+  { x: EMPIRE_X + 25, y: G - 176, w: 2, h: 28, delay: 1.5 },
+];
+
+// Chrysler style: bands across the crown that light up from the bottom to the
+// tip, like the sunburst arches.
+const CROWN_BANDS = [
+  { x: CHRYSLER_X + 3.2, y: CHRYSLER_TOP - 7, w: 27.6, delay: 0 },
+  { x: CHRYSLER_X + 5.6, y: CHRYSLER_TOP - 15, w: 22.8, delay: 0.35 },
+  { x: CHRYSLER_X + 9.3, y: CHRYSLER_TOP - 23, w: 15.4, delay: 0.7 },
+  { x: CHRYSLER_X + 14.3, y: CHRYSLER_TOP - 31, w: 5.4, delay: 1.05 },
+];
+
+// Slow-blinking red aircraft lights on the tallest tips.
+const BEACONS = [
+  { x: SPIRE_X + 20, y: G - 179, r: 2, delay: 0 },
+  { x: 790 + 11, y: G - 165, r: 1.8, delay: -1.1 },
+  { x: 150 + 11, y: G - 165, r: 1.8, delay: -2 },
+  { x: CHRYSLER_X + 17, y: CHRYSLER_TOP - 61, r: 1.4, delay: -0.6 },
+];
+
+function LandmarkLights() {
+  return (
+    <>
+      {/* Soft glow behind the colored tiers */}
+      <g style={{ filter: "blur(3px)" }} opacity={0.55}>
+        {EMPIRE_LIGHTS.map((l, i) => (
+          <rect
+            key={i}
+            x={l.x}
+            y={l.y}
+            width={l.w}
+            height={l.h}
+            fill="#ffd9a0"
+            className="vanity-anim"
+            style={{ animation: `vanity-tower-colors 24s ease-in-out ${l.delay}s infinite` }}
+          />
+        ))}
+      </g>
+      {EMPIRE_LIGHTS.map((l, i) => (
+        <rect
+          key={i}
+          x={l.x}
+          y={l.y}
+          width={l.w}
+          height={l.h}
+          fill="#ffd9a0"
+          opacity={0.92}
+          className="vanity-anim"
+          style={{ animation: `vanity-tower-colors 24s ease-in-out ${l.delay}s infinite` }}
+        />
+      ))}
+      {CROWN_BANDS.map((b, i) => (
+        <rect
+          key={i}
+          x={b.x}
+          y={b.y}
+          width={b.w}
+          height={1.8}
+          fill="#ffe6b8"
+          opacity={0.6}
+          className="vanity-anim"
+          style={{ animation: `vanity-crown-light 4.5s ease-in-out ${b.delay}s infinite` }}
+        />
+      ))}
+      {BEACONS.map((b, i) => (
+        <g key={i} fill="#ff6a5a">
+          <circle
+            cx={b.x}
+            cy={b.y}
+            r={b.r * 2.6}
+            opacity={0.25}
+            className="vanity-anim"
+            style={{ animation: `vanity-beacon 3.2s ease-in-out ${b.delay}s infinite` }}
+          />
+          <circle
+            cx={b.x}
+            cy={b.y}
+            r={b.r}
+            opacity={0.9}
+            className="vanity-anim"
+            style={{ animation: `vanity-beacon 3.2s ease-in-out ${b.delay}s infinite` }}
+          />
+        </g>
+      ))}
+    </>
+  );
+}
+
 const CLOUDS = [
   { top: "14%", width: 90, duration: 70, delay: -12 },
   { top: "30%", width: 60, duration: 95, delay: -55 },
@@ -300,6 +402,7 @@ export function LandingSkyline() {
             />
           ))}
         </g>
+        <LandmarkLights />
       </svg>
     </>
   );

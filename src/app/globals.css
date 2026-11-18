@@ -149,6 +149,58 @@ body {
   }
 }
 
+/* Landmark lights: the tower cycles through colors, a crown lights up from the
+   bottom, and rooftop beacons blink. */
+@keyframes vanity-tower-colors {
+  0%,
+  100% {
+    fill: #ffd9a0;
+  }
+  18% {
+    fill: #ff9a8a;
+  }
+  36% {
+    fill: #ffe9b0;
+  }
+  54% {
+    fill: #9ecbff;
+  }
+  72% {
+    fill: #c8a6ff;
+  }
+  88% {
+    fill: #8fe3b5;
+  }
+}
+
+@keyframes vanity-crown-light {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  25%,
+  45% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.12;
+  }
+}
+
+@keyframes vanity-beacon {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  8%,
+  30% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.1;
+  }
+}
+
 @keyframes vanity-word-rise {
   from {
     opacity: 0;
