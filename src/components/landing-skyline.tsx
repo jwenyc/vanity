@@ -31,7 +31,7 @@ function skewedHeight(rand: () => number, minH: number, maxH: number, power: num
 
 // Recognizable towers, always drawn at the same spots. Each is described from
 // the ground up; `y` is the ground line.
-function landmark(kind: "empire" | "chrysler" | "spire" | "slim", x: number): { pieces: Piece[]; foot: Footprint } {
+function landmark(kind: "empire" | "chrysler" | "spire" | "freedom" | "slim", x: number): { pieces: Piece[]; foot: Footprint } {
   const g = VIEW_H;
   const rect = (rx: number, top: number, w: number, h: number, windows = false): Piece => ({
     kind: "rect",
@@ -93,6 +93,19 @@ function landmark(kind: "empire" | "chrysler" | "spire" | "slim", x: number): { 
       ],
     };
   }
+  if (kind === "freedom") {
+    // One World Trade: a wide base, a tall tapering shaft with an angled top,
+    // and a long spire.
+    return {
+      foot: { x, w: 36 },
+      pieces: [
+        rect(x, g - 34, 36, 34),
+        rect(x + 3, g - 132, 30, 98, true),
+        { kind: "poly", points: `${x + 3},${g - 132} ${x + 33},${g - 132} ${x + 18},${g - 144}` },
+        rect(x + 17, g - 192, 2, 48),
+      ],
+    };
+  }
   // A very slim supertall.
   return {
     foot: { x, w: 22 },
@@ -100,11 +113,15 @@ function landmark(kind: "empire" | "chrysler" | "spire" | "slim", x: number): { 
   };
 }
 
+const SLIM_X = 762;
+const FREEDOM_X = 830;
+
 const LANDMARKS = [
   landmark("spire", 330),
   landmark("empire", 540),
   landmark("chrysler", 690),
-  landmark("slim", 790),
+  landmark("slim", SLIM_X),
+  landmark("freedom", FREEDOM_X),
   landmark("slim", 150),
 ];
 
@@ -233,11 +250,16 @@ const CROWN_BANDS = [
 
 // Slow-blinking red aircraft lights on the tallest tips.
 const BEACONS = [
-  { x: SPIRE_X + 20, y: G - 179, r: 2, delay: 0 },
-  { x: 790 + 11, y: G - 165, r: 1.8, delay: -1.1 },
-  { x: 150 + 11, y: G - 165, r: 1.8, delay: -2 },
-  { x: CHRYSLER_X + 17, y: CHRYSLER_TOP - 61, r: 1.4, delay: -0.6 },
+  { x: SPIRE_X + 20, y: G - 179, r: 2, delay: 0, color: "#ff6a5a" },
+  { x: SLIM_X + 11, y: G - 165, r: 1.8, delay: -1.1, color: "#ff6a5a" },
+  { x: 150 + 11, y: G - 165, r: 1.8, delay: -2, color: "#ff6a5a" },
+  { x: CHRYSLER_X + 17, y: CHRYSLER_TOP - 61, r: 1.4, delay: -0.6, color: "#ff6a5a" },
+  // One World Trade's bright white tip light.
+  { x: FREEDOM_X + 18, y: G - 194, r: 2.4, delay: -0.4, color: "#fff4dc" },
 ];
+
+// One World Trade's angled top glows red, white and blue in turn.
+const FREEDOM_TOP = `${FREEDOM_X + 3},${G - 132} ${FREEDOM_X + 33},${G - 132} ${FREEDOM_X + 18},${G - 144}`;
 
 function LandmarkLights() {
   return (
@@ -283,8 +305,15 @@ function LandmarkLights() {
           style={{ animation: `vanity-crown-light 4.5s ease-in-out ${b.delay}s infinite` }}
         />
       ))}
+      <polygon
+        points={FREEDOM_TOP}
+        fill="#ff9a8a"
+        opacity={0.9}
+        className="vanity-anim"
+        style={{ animation: "vanity-tower-flag 9s ease-in-out infinite" }}
+      />
       {BEACONS.map((b, i) => (
-        <g key={i} fill="#ff6a5a">
+        <g key={i} fill={b.color}>
           <circle
             cx={b.x}
             cy={b.y}

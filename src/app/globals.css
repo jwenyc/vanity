@@ -173,6 +173,19 @@ body {
   }
 }
 
+@keyframes vanity-tower-flag {
+  0%,
+  100% {
+    fill: #ff8a7a;
+  }
+  33% {
+    fill: #fff4e6;
+  }
+  66% {
+    fill: #8fb8ff;
+  }
+}
+
 @keyframes vanity-crown-light {
   0%,
   100% {
