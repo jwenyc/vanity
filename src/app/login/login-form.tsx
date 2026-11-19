@@ -16,7 +16,11 @@ export function LoginForm({ next }: { next: string }) {
           {state.message}
         </p>
         <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-          The link works on this device and expires shortly, so open it soon.
+          The link expires shortly, so open it soon.
+        </p>
+        <p className="mt-3 rounded-xl bg-stone-100 px-3 py-2 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+          Can&apos;t find it? Check your spam or junk folder, and mark it
+          &ldquo;Not spam&rdquo; so future emails reach your inbox.
         </p>
       </div>
     );
