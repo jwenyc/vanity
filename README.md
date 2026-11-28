@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vanity
 
-## Getting Started
+**Short-term sublets in NYC, verified by where you work or study.**
 
-First, run the development server:
+Live site: [vanitysublets.com](https://vanitysublets.com)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Vanity is a sublet marketplace for students and young professionals in New York. Finding a short-term place in NYC usually means scrolling Facebook groups full of unverified posts and scam risk. Vanity makes every user sign up with their email, then shows a verified badge for their school or company domain, so renters and hosts know who they're dealing with before they message.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+I built it as a personal project to learn how to take a product from idea to launch on my own.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Verified profiles:** signup email domain shows as a trust badge (e.g. a school or company), with free email providers flagged
+- **Listings:** hosts post sublets with photos, dates, price, amenities, and neighborhood; listings auto-expire once the end date passes
+- **Search and browse:** filter by neighborhood, price, dates, and amenities, plus neighborhood guides
+- **Discover:** a swipe-style deck for browsing listings quickly
+- **Messaging:** renters and hosts chat in-app, send offers, and leave reviews after a stay
+- **Safety:** admin approval before listings go live, a report button, and safety notices
+- **Email notifications** for new messages and listing activity
 
-## Learn More
+## Tech stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Frontend:** Next.js, TypeScript, Tailwind CSS
+- **Backend:** Supabase (Postgres database, auth, file storage, row-level security)
+- **Hosting:** Vercel, with a daily scheduled job
+- **Other:** Resend (email), Sentry (error monitoring), Vitest (tests)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## What I learned
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The product was the easier half. Getting users was harder: I did outreach in Facebook housing groups to people looking for sublets and roommates, and learned firsthand how much distribution matters for a marketplace that needs both hosts and renters.
 
-## Deploy on Vercel
+## Built with
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+I built Vanity using Claude Code as an AI coding partner, directing the product, features, and design decisions.
